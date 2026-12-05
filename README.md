@@ -5,7 +5,7 @@ Tests whether vision models can read the needle on round analog meter dials, and
 It runs on two datasets:
 
 - **Synthetic dials** with an exact, known value, each rendered under eight conditions so one cause of failure can be tested at a time.
-- **Real photos** of pressure gauges from Wikimedia Commons (40 usable, labelled one by one and checked by a person), to check whether the synthetic findings hold on real hardware.
+- **Real photos** of pressure gauges from Wikimedia Commons (84 usable out of 363, labelled one by one; 40 checked by a person so far), to check whether the synthetic findings hold on real hardware.
 
 ## Results so far
 
@@ -97,9 +97,9 @@ Replies that succeeded in an earlier run are reused, so an interrupted run can b
 python fetch_real_photos.py
 ```
 
-Downloads every photo in the Wikimedia Commons categories *Pressure gauges* and *Manometers* (about 220 files, 960 px wide, roughly 40 MB) to `data/real/images/`, and writes `data/real/manifest.csv` with the title, source page, licence and author of each one. The photos stay under their own licences and are not committed; this script fetches the same set again.
+Downloads every photo in the Wikimedia Commons pressure-gauge categories listed in the script (*Pressure gauges*, *Manometers*, *Bourdon gauge*, *Tyre pressure gauges*, *Vacuum gauges* and a few more; 363 files, 960 px wide, about 80 MB) to `data/real/images/`, and writes `data/real/manifest.csv` with the title, source page, licence and author of each one. The photos stay under their own licences and are not committed; this script fetches the same set again.
 
-`data/real/labels.csv` marks each photo usable or not, with a reason, and for the 40 usable ones gives the true reading, the scale range and unit, and tags (`counterweight_needle`, `dual_scale`, `glare`, ...). See [TECHNICAL.md](TECHNICAL.md#real-photo-labels) for how they were labelled.
+`data/real/labels.csv` marks each photo usable or not, with a reason, and for the 84 usable ones gives the true reading, the scale range and unit, and tags (`counterweight_needle`, `dual_scale`, `glare`, ...). See [TECHNICAL.md](TECHNICAL.md#real-photo-labels) for how they were labelled.
 
 ```powershell
 python run_real.py --adapter ollama
@@ -144,7 +144,7 @@ All settings are in `config.json`:
 - `evaluation.ollama` and `evaluation.anthropic`: per-adapter settings (model id, host or key variable, timeouts). Keys are never stored here; `anthropic.api_key_env` only names the environment variable to read.
 - `conditions`: which condition variants to generate (`clean`, `glare`, `blur`, `rotation`, `perspective`, `low_light`, `low_contrast`, `counterweight`).
 
-The default set is 30 base dials x 8 conditions = 240 images.
+The default set is 100 base dials x 8 conditions = 800 images.
 
 ## Adding a model
 

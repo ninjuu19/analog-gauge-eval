@@ -30,7 +30,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "data" / "real"
 API = "https://commons.wikimedia.org/w/api.php"
-CATEGORIES = ["Pressure_gauges", "Manometers"]
+# Pressure-gauge photos only. Sub-categories are listed by name because the API does not
+# recurse; barometers, diagrams, digital gauges and diving watches are left out on purpose.
+CATEGORIES = [
+    "Pressure_gauges", "Manometers",
+    "Single_scale_pressure_gauges", "Dual_scale_pressure_gauges", "Bourdon_gauge",
+    "Submersible_pressure_gauges", "Manometers_in_Germany", "Steam_gauges",
+    "Contact_pressure_gauges", "Tyre_pressure_gauges", "Vacuum_gauges",
+]
 THUMB_WIDTH = 960  # one of Wikimedia's standard thumbnail sizes (https://w.wiki/GHai)
 USER_AGENT = "analog-gauge-eval/1.0 (research evaluation script; python urllib)"
 PHOTO_MIMES = {"image/jpeg", "image/png", "image/webp", "image/tiff"}
