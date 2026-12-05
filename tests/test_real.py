@@ -55,6 +55,14 @@ class RealLabelTests(unittest.TestCase):
             run_real.load_real_labels(self.path)
 
 
+class MissingPhotoTests(unittest.TestCase):
+    def test_reports_photos_not_downloaded(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "a.jpg").write_bytes(b"x")
+            labels = [{"image": "a.jpg"}, {"image": "b.jpg"}]
+            self.assertEqual(run_real.missing_photos(labels, Path(tmp)), ["b.jpg"])
+
+
 class PercentScoringTests(unittest.TestCase):
     def labels(self) -> list[dict]:
         return [

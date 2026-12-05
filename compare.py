@@ -23,10 +23,17 @@ def _pct(x: float | None) -> str:
     return "-" if x is None else f"{x * 100:.1f}%"
 
 
+def _is_mock(run_name: str) -> bool:
+    """The mock adapter always answers 50; it checks the pipeline, it is not a model."""
+    return run_name.startswith("mock__")
+
+
 def load_synthetic(results: Path) -> dict[str, dict]:
     """run name -> {"overall": acc, condition: acc, ...} (accuracy as a fraction)."""
     runs: dict[str, dict] = {}
     for report in sorted((results / "synthetic").glob("*/report.csv")):
+        if _is_mock(report.parent.name):
+            continue
         with report.open(newline="", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
         runs[report.parent.name] = {
@@ -40,6 +47,8 @@ def load_synthetic(results: Path) -> dict[str, dict]:
 def load_real(results: Path) -> dict[str, dict]:
     runs: dict[str, dict] = {}
     for summary in sorted((results / "real").glob("*/summary.json")):
+        if _is_mock(summary.parent.name):
+            continue
         runs[summary.parent.name] = json.loads(summary.read_text(encoding="utf-8"))
     return runs
 

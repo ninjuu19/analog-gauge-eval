@@ -34,11 +34,18 @@ class CompareTests(unittest.TestCase):
                 "tag: counterweight_needle": {"n": 6, "accuracy": 0.0, "within_5pct": 0.1},
             }), encoding="utf-8")
 
+            mock = res / "synthetic" / "mock__baseline"
+            mock.mkdir(parents=True)
+            (mock / "report.csv").write_text(
+                "scope,condition,n,correct,accuracy_pct,unparsed,mae\noverall,all,4,0,0.0,0,30\n",
+                encoding="utf-8")
+
             md = compare.build(res)
 
         self.assertIn("| `ollama_m` / `baseline` | 75.0% | 50.0% | - | - | - |", md)
         self.assertIn("| `ollama_m` / `pointer_hint` | - | - | 20.0% | 40.0% | 10.0% |", md)
         self.assertIn("| `ollama_m` / `baseline` | 100.0% | 50.0% |", md)  # by-condition table
+        self.assertNotIn("mock", md)  # the mock adapter is not a model
 
     def test_no_runs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

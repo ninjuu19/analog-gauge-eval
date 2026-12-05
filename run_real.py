@@ -67,6 +67,11 @@ def load_real_labels(path: Path, template: str = PROMPT) -> list[dict[str, Any]]
     return rows
 
 
+def missing_photos(labels: list[dict[str, Any]], images_dir: Path) -> list[str]:
+    """Labelled photos that have not been downloaded yet."""
+    return [r["image"] for r in labels if not (images_dir / r["image"]).is_file()]
+
+
 def score(preds: list[dict[str, Any]], labels: list[dict[str, Any]], tol_pct: float) -> None:
     """Add error_pct (of full scale) and correct to each prediction, in place."""
     by_name = {r["image"]: r for r in labels}
@@ -158,6 +163,10 @@ def main() -> None:
         ev[ev["adapter"]] = {**ev.get(ev["adapter"], {}), "model": args.model}
 
     labels = load_real_labels(REAL_DIR / "labels.csv", PROMPTS[args.prompt_variant])
+    missing = missing_photos(labels, REAL_DIR / "images")
+    if missing:
+        sys.exit(f"Stopped: {len(missing)} of {len(labels)} labelled photos are not in data/real/images "
+                 f"(first: {missing[0]}). Run `python fetch_real_photos.py` first.")
     try:
         model = build_model(ev)
         out_dir = OUT_DIR / f"{safe_name(model.name)}__{args.prompt_variant}"

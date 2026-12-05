@@ -14,6 +14,9 @@ results/*
 !results/synthetic/
 !results/real/
 !results/comparison.md
+# The mock adapter only checks that the pipeline runs.
+results/synthetic/mock__*/
+results/real/mock__*/
 # Early single-run trial, written before runs had their own folders.
 results/real/report.md
 results/real/predictions.csv

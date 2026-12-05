@@ -131,7 +131,7 @@ The SDK's own retries are turned off, so the attempt count in the logs is exact.
 
 Run `python validate.py`. It writes its evidence to `results/validation/`:
 
-- `unit_tests.log`: the full unit test output (43 tests).
+- `unit_tests.log`: the full unit test output (44 tests).
 - `mutation_report.md` / `.json`: the mutation check.
 
 Key tests:
@@ -144,7 +144,7 @@ Key tests:
 - Tolerance boundary, per-condition accuracy, worst-failure ordering, report files.
 - **Counterweight needle.** At 512 px, the thin pointer measured from pixels in an outer ring is within 1.5° of the label, and the wedge measured in an inner ring points the opposite way (within 5°). The counterweight image in the dataset has the same value as its clean twin and differs only in the needle (0.2–8% of pixels).
 - Real-photo labels: only usable rows load, an inverted scale is rejected, the prompt names the unit; error is a percentage of span, not of the maximum (a 10–35 inHg gauge catches the difference).
-- The comparison table joins synthetic and real runs by name and shows "-" where a run is missing.
+- The comparison table joins synthetic and real runs by name and shows "-" where a run is missing. Mock runs are left out of it.
 
 **Mutation testing.** `validate.py` plants 20 deliberate bugs, one at a time, in a temporary copy of the code and reruns the tests. Examples: needle drawn 3 units off its label, scale reversed, label off by one, unparsed replies scored as correct, tolerance boundary wrong, perspective tilt reversed, truncated Ollama replies scored as complete, counterweight wedge drawn on the pointer side, real-photo error divided by the maximum instead of the span. A mutant is killed if any test fails. Current result: **20 / 20 killed**, both on Windows and inside the Docker image (Linux). The first version of the value-range test sampled only 50 seeds and would have missed the "100 can never be drawn" bug. It now samples 3000 seeds and also checks that 0 and 100 both occur. When the real-photo and comparison tests were added, the mutation copy did not include `run_real.py` and `compare.py`, so those tests would have failed to import in every mutant and made every mutant look killed. The copy now includes them.
 
@@ -155,6 +155,8 @@ Key tests:
 - The first counterweight test at 256 px found too few pointer pixels (the pointer is about 2 px wide there); it renders at 512 px.
 - **Two real-photo labels corrected on review.** `real_02040d6620.jpg` (0–3 bar) and `real_149f01403d.jpg` (0–25 kg/cm²) had first been labelled from the counterweight end of the needle, the same mistake the model makes. Both pointers rest on the zero stop pin; the labels were changed to 0. This is the clearest sign that the labels need a human check before the real-photo numbers are taken as final.
 - Fetching from Commons first hit rate limits (HTTP 429) and crashed printing a non-ASCII file title on the Windows console. The script now asks for standard 960 px thumbnails, honours `Retry-After`, waits 1 s between files and writes UTF-8 output.
+
+- **Fresh-clone test.** The repo was cloned from GitHub into an empty folder, installed into a new virtual environment and run from the README alone, then built and validated in Docker from that copy. It found two problems, both fixed: `run_real.py` ran without the photos downloaded (the mock model never opens them, so it looked fine; it now stops and says to run `fetch_real_photos.py`), and a mock run was added to `results/comparison.md` as if it were a model (mock runs are now skipped and git-ignored).
 
 No generated outputs or model replies are hand-edited.
 

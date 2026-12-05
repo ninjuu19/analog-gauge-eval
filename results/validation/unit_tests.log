@@ -29,6 +29,7 @@ test_out_of_memory_is_setup_error (test_ollama.OllamaStubTests.test_out_of_memor
 test_request_format_and_reply (test_ollama.OllamaStubTests.test_request_format_and_reply) ... ok
 test_server_error_is_retryable (test_ollama.OllamaStubTests.test_server_error_is_retryable) ... ok
 test_truncated_reply_reports_stop_reason (test_ollama.OllamaStubTests.test_truncated_reply_reports_stop_reason) ... ok
+test_reports_photos_not_downloaded (test_real.MissingPhotoTests.test_reports_photos_not_downloaded) ... ok
 test_error_is_percent_of_span_not_of_max (test_real.PercentScoringTests.test_error_is_percent_of_span_not_of_max) ... ok
 test_group_stats (test_real.PercentScoringTests.test_group_stats) ... ok
 test_inverted_scale_is_rejected (test_real.RealLabelTests.test_inverted_scale_is_rejected) ... ok
@@ -47,6 +48,6 @@ test_missing_credentials_stops_the_run (test_scoring.StopReasonAndCredentialsTes
 test_refusal_is_recorded_as_error (test_scoring.StopReasonAndCredentialsTests.test_refusal_is_recorded_as_error) ... ok
 
 ----------------------------------------------------------------------
-Ran 43 tests in 6.317s
+Ran 44 tests in 4.417s
 
 OK
