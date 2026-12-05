@@ -4,7 +4,7 @@
 - Prompt variant: `pointer_hint`
 - Photos: 40 usable real photos from Wikimedia Commons (see `data/real/manifest.csv`)
 - Tolerance: ±2% of full scale
-- Run at: 2026-12-06T02:23:17+05:30
+- Run at: 2026-12-06T02:56:28+05:30
 
 | Group | n | Correct (±2%) | Within ±5% | Median error (% of scale) | Unparsed |
 |---|---|---|---|---|---|

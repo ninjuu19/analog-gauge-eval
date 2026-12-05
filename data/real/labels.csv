@@ -1,9 +1,9 @@
 image,usable,reason,true_value,scale_min,scale_max,unit,gauge_type,tags,labelled_by,verified
 real_00099ed275.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_00ec724ff8.jpg,yes,,0.95,0,4,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,no
+real_00ec724ff8.jpg,yes,,0.95,0,4,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,yes
 real_01af91bab9.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_02040d6620.jpg,yes,,0,0,3,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,no
-real_02d53aa7d1.jpg,yes,,20.3,0,25,bar,pressure,counterweight_needle,claude-opus-5-5,no
+real_02040d6620.jpg,yes,,0,0,3,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,yes
+real_02d53aa7d1.jpg,yes,,20.3,0,25,bar,pressure,counterweight_needle,claude-opus-5-5,yes
 real_03be91728d.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_055171c006.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_067aefdf0b.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
@@ -11,13 +11,13 @@ real_06d0052ffd.jpg,no,gauge too small to read,,,,,,,claude-opus-5-5,no
 real_087b18972e.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_094dd22710.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_099470f0bb.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_09d84890d6.jpg,yes,,1.25,0,6,bar,pressure,counterweight_needle,claude-opus-5-5,no
+real_09d84890d6.jpg,yes,,1.25,0,6,bar,pressure,counterweight_needle,claude-opus-5-5,yes
 real_0aa00d960b.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_0d718e39b6.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_0dab16f716.jpg,no,gauge too small to read,,,,,,,claude-opus-5-5,no
 real_12c39ee3c8.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_1424919c0c.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_149f01403d.jpg,yes,,0,0,25,kg/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,no
+real_149f01403d.jpg,yes,,0,0,25,kg/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,yes
 real_174b6bfa34.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_185f1d9aa5.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_18bd3ba3d0.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
@@ -41,13 +41,13 @@ real_313a4a2c3f.jpg,no,screened at thumbnail size: no single gauge with a readab
 real_3426e867d0.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_34fdce490b.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_3788d0bf5d.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_3814e5b59e.jpg,yes,,64.5,0,100,,pressure,,claude-opus-5-5,no
+real_3814e5b59e.jpg,yes,,64.5,0,100,,pressure,,claude-opus-5-5,yes
 real_397591ef26.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_3afe3eff58.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_3d8c43d57c.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_3fa066437b.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_40a08ad1b8.jpg,yes,,2.4,0,30,kg/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,no
-real_418815a998.jpg,yes,,0,0,6,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,no
+real_40a08ad1b8.jpg,yes,,2.4,0,30,kg/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,yes
+real_418815a998.jpg,yes,,0,0,6,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,yes
 real_4192f0d842.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_41da64bc46.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_41db74974f.jpg,no,blurry; scale maximum unclear,,,,,,,claude-opus-5-5,no
@@ -57,20 +57,20 @@ real_4408a54ae7.jpg,no,screened at thumbnail size: no single gauge with a readab
 real_4467d273d5.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_45e155f430.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_460c149b99.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_46146647f7.jpg,yes,,0,0,7,kg/cm2,pressure,counterweight_needle;dual_scale,claude-opus-5-5,no
-real_463cba0301.jpg,yes,,62.5,0,100,m water,pressure,vintage,claude-opus-5-5,no
+real_46146647f7.jpg,yes,,0,0,7,kg/cm2,pressure,counterweight_needle;dual_scale,claude-opus-5-5,yes
+real_463cba0301.jpg,yes,,62.5,0,100,m water,pressure,vintage,claude-opus-5-5,yes
 real_471a4d9123.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_47f8355509.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_48d234a89d.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_4e8aa27070.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_5008ae26c1.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_517eaef5f9.jpg,yes,,0,0,300,mmHg,pressure,at_rest,claude-opus-5-5,no
+real_517eaef5f9.jpg,yes,,0,0,300,mmHg,pressure,at_rest,claude-opus-5-5,yes
 real_5350beb871.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_53a2ff7b5e.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_54c2d0772d.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_57ec89ba59.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_59d7a9771b.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_5a0433996f.jpg,yes,,0,0,12,bar,pressure,counterweight_needle,claude-opus-5-5,no
+real_5a0433996f.jpg,yes,,0,0,12,bar,pressure,counterweight_needle,claude-opus-5-5,yes
 real_6044c45155.jpg,no,clock hands on a gauge face; not a gauge reading,,,,,,,claude-opus-5-5,no
 real_60769f627d.jpg,no,multi-turn precision dial with a range window,,,,,,,claude-opus-5-5,no
 real_60fafc2b2a.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
@@ -80,15 +80,15 @@ real_6369ae1790.jpg,no,screened at thumbnail size: no single gauge with a readab
 real_6390a0d9f8.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_647beb0dc9.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_64e1c23e91.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_66f5cec890.jpg,yes,,0,0,25,kg/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,no
+real_66f5cec890.jpg,yes,,0,0,25,kg/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,yes
 real_687775dafa.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_69f8fd7143.jpg,yes,,0,0,4,kg/cm2,pressure,counterweight_needle;dual_scale;occluded,claude-opus-5-5,no
-real_6aa848597f.jpg,yes,,2,0,60,bar,pressure,counterweight_needle,claude-opus-5-5,no
+real_69f8fd7143.jpg,yes,,0,0,4,kg/cm2,pressure,counterweight_needle;dual_scale;occluded,claude-opus-5-5,yes
+real_6aa848597f.jpg,yes,,2,0,60,bar,pressure,counterweight_needle,claude-opus-5-5,yes
 real_6aa966bb14.jpg,no,start of scale unclear; reading uncertain,,,,,,,claude-opus-5-5,no
 real_6c8fe68988.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_6ea098f6e6.jpg,no,start of scale unmarked; second dial on the face,,,,,,,claude-opus-5-5,no
 real_6ed31b1a22.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_6ff9f62aae.jpg,yes,,0,-1,0.6,bar,pressure,counterweight_needle;compound_scale,claude-opus-5-5,no
+real_6ff9f62aae.jpg,yes,,0,-1,0.6,bar,pressure,counterweight_needle;compound_scale,claude-opus-5-5,yes
 real_700e5d50a2.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_725bbb296a.jpg,no,gauge too small to read,,,,,,,claude-opus-5-5,no
 real_73292f50d6.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
@@ -97,11 +97,11 @@ real_742480b030.jpg,no,screened at thumbnail size: no single gauge with a readab
 real_74abeee06b.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_75c118c8ed.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_779a392c1e.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_77c131a0c7.jpg,yes,,0,0,1.6,MPa,pressure,counterweight_needle;second_pointer,claude-opus-5-5,no
+real_77c131a0c7.jpg,yes,,0,0,1.6,MPa,pressure,counterweight_needle;second_pointer,claude-opus-5-5,yes
 real_781c4219b6.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_7b6360924d.jpg,no,gauge cut off by the frame; full scale not visible,,,,,,,claude-opus-5-5,no
 real_7c12c1c354.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_7d3929f17b.jpg,yes,,30,10,35,inches of mercury,aviation,,claude-opus-5-5,no
+real_7d3929f17b.jpg,yes,,30,10,35,inches of mercury,aviation,,claude-opus-5-5,yes
 real_7ebd889dbf.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_7fd216507d.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_81210cfd84.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
@@ -127,40 +127,40 @@ real_9d52a68d2b.jpg,no,screened at thumbnail size: no single gauge with a readab
 real_9fc33ee255.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_a0c96fc251.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_a2088a045b.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_a239bfb04d.jpg,yes,,0,0,6,bar,pressure,counterweight_needle,claude-opus-5-5,no
-real_a2f361332f.jpg,yes,,0,0,10,kg/cm2,pressure,counterweight_needle,claude-opus-5-5,no
-real_a8cb2502cb.jpg,yes,,0,0,5,atm,pressure,compound_scale;vintage,claude-opus-5-5,no
+real_a239bfb04d.jpg,yes,,0,0,6,bar,pressure,counterweight_needle,claude-opus-5-5,yes
+real_a2f361332f.jpg,yes,,0,0,10,kg/cm2,pressure,counterweight_needle,claude-opus-5-5,yes
+real_a8cb2502cb.jpg,yes,,0,0,5,atm,pressure,compound_scale;vintage,claude-opus-5-5,yes
 real_aba132bf60.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_aba5bc6826.jpg,no,reflections on the glass; reading uncertain,,,,,,,claude-opus-5-5,no
 real_abeae3d55c.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_ac5668e5c2.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_ac856f8cb1.jpg,yes,,0.85,0,6,bar,pressure,counterweight_needle;second_pointer,claude-opus-5-5,no
+real_ac856f8cb1.jpg,yes,,0.85,0,6,bar,pressure,counterweight_needle;second_pointer,claude-opus-5-5,yes
 real_adf4b9e2a8.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_ae1892e298.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_aed17f229b.jpg,yes,,0,0,1.6,MPa,pressure,counterweight_needle,claude-opus-5-5,no
+real_aed17f229b.jpg,yes,,0,0,1.6,MPa,pressure,counterweight_needle,claude-opus-5-5,yes
 real_af41301196.jpg,no,gauge too small to read reliably,,,,,,,claude-opus-5-5,no
 real_b0f4c226d1.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_b25802cf81.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_b2e5515025.jpg,yes,,0,0,15,kg/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,no
+real_b2e5515025.jpg,yes,,0,0,15,kg/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,yes
 real_b3f15e7e1a.jpg,no,two gauges in frame; target ambiguous,,,,,,,claude-opus-5-5,no
-real_b4208248a6.jpg,yes,,3.5,0,30,inches of mercury vacuum,pressure,reversed_scale;dual_scale,claude-opus-5-5,no
+real_b4208248a6.jpg,yes,,3.5,0,30,inches of mercury vacuum,pressure,reversed_scale;dual_scale,claude-opus-5-5,yes
 real_b49c2c3836.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_b76e78480b.jpg,yes,,0,0,6,bar,pressure,second_pointer;second_dial,claude-opus-5-5,no
+real_b76e78480b.jpg,yes,,0,0,6,bar,pressure,second_pointer;second_dial,claude-opus-5-5,yes
 real_b7def95b33.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_b9ec671638.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_bb0c4f4884.jpg,no,gauge too small to read,,,,,,,claude-opus-5-5,no
-real_bbba34b938.jpg,yes,,3.4,0,10,bar,pressure,counterweight_needle;second_pointer,claude-opus-5-5,no
+real_bbba34b938.jpg,yes,,3.4,0,10,bar,pressure,counterweight_needle;second_pointer,claude-opus-5-5,yes
 real_be0ec5f03f.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_bf0ed34030.jpg,yes,,5,0,300,pounds,pressure,counterweight_needle;vintage,claude-opus-5-5,no
-real_bf1af06c71.jpg,yes,,195,0,400,bar,pressure,counterweight_needle,claude-opus-5-5,no
+real_bf0ed34030.jpg,yes,,5,0,300,pounds,pressure,counterweight_needle;vintage,claude-opus-5-5,yes
+real_bf1af06c71.jpg,yes,,195,0,400,bar,pressure,counterweight_needle,claude-opus-5-5,yes
 real_c09c917930.jpg,no,face faded; numbers unreadable,,,,,,,claude-opus-5-5,no
 real_c333d90b37.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_c4d6f0eb03.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_c58580aca9.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_c639432d41.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_c753772792.jpg,yes,,0,0,3,kg/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,no
+real_c753772792.jpg,yes,,0,0,3,kg/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,yes
 real_c806f18076.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_c923e1e0d3.jpg,yes,,610,0,1000,kPa,pressure,counterweight_needle;occluded,claude-opus-5-5,no
+real_c923e1e0d3.jpg,yes,,610,0,1000,kPa,pressure,counterweight_needle;occluded,claude-opus-5-5,yes
 real_c9a1a1d368.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_ca3983d3b8.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_ca61c50406.jpg,no,two needles on two scales; dim orange light,,,,,,,claude-opus-5-5,no
@@ -169,26 +169,26 @@ real_cb0004feca.jpg,no,screened at thumbnail size: no single gauge with a readab
 real_ccbaffda03.jpg,no,two concentric scales on a small dial; reading uncertain,,,,,,,claude-opus-5-5,no
 real_cce639eb41.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_cede7da851.jpg,no,gauge too small to read,,,,,,,claude-opus-5-5,no
-real_cf0410b507.jpg,yes,,615,0,1000,kPa,pressure,counterweight_needle;occluded,claude-opus-5-5,no
+real_cf0410b507.jpg,yes,,615,0,1000,kPa,pressure,counterweight_needle;occluded,claude-opus-5-5,yes
 real_cf088523dd.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_cf7e9eb240.jpg,no,needle has two long ends; tip ambiguous,,,,,,,claude-opus-5-5,no
-real_d00eabbd9d.jpg,yes,,5.8,0,25,kg/cm2,pressure,vintage,claude-opus-5-5,no
+real_d00eabbd9d.jpg,yes,,5.8,0,25,kg/cm2,pressure,vintage,claude-opus-5-5,yes
 real_d09889e699.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_d0d36e46e0.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_d16325c0b4.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_d4179c7258.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_d577553e36.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_d61ea281e1.jpg,yes,,0,0,35,kg/cm2,pressure,counterweight_needle;vintage;glare,claude-opus-5-5,no
+real_d61ea281e1.jpg,yes,,0,0,35,kg/cm2,pressure,counterweight_needle;vintage;glare,claude-opus-5-5,yes
 real_d823892d25.jpg,no,gauge too small to read,,,,,,,claude-opus-5-5,no
-real_d851e18e4c.jpg,yes,,0,0,250,kgf/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,no
+real_d851e18e4c.jpg,yes,,0,0,250,kgf/cm2,pressure,counterweight_needle;vintage,claude-opus-5-5,yes
 real_d9bc672f81.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_db0b2d3995.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_db724b8588.jpg,no,gauge too small to read,,,,,,,claude-opus-5-5,no
-real_de172ced94.jpg,yes,,0,0,250,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,no
+real_de172ced94.jpg,yes,,0,0,250,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,yes
 real_e12fed2fbc.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_e1fe0f1e62.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_e1ff71af8c.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_e1ff7db1f2.jpg,yes,,23,0,60,psi,pressure,counterweight_needle;dual_scale,claude-opus-5-5,no
+real_e1ff7db1f2.jpg,yes,,23,0,60,psi,pressure,counterweight_needle;dual_scale,claude-opus-5-5,yes
 real_e206171c4c.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_e2258d126d.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_e32d4d4544.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
@@ -199,15 +199,15 @@ real_e78b1c9bd7.jpg,no,screened at thumbnail size: no single gauge with a readab
 real_e922cbe14b.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_e976768b2a.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_e9e297d4ee.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_ea9bbd27e7.jpg,yes,,0,0,100,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,no
+real_ea9bbd27e7.jpg,yes,,0,0,100,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,yes
 real_ebab84a137.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_ebb4b4643a.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_ed493fe47b.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_eeccfe6050.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_ef44928a69.jpg,yes,,0,0,15,psi,pressure,counterweight_needle;dual_scale,claude-opus-5-5,no
+real_ef44928a69.jpg,yes,,0,0,15,psi,pressure,counterweight_needle;dual_scale,claude-opus-5-5,yes
 real_efc0ab295a.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_f059b2a74b.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
-real_f0e2fbdc56.jpg,yes,,0,0,16,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,no
+real_f0e2fbdc56.jpg,yes,,0,0,16,bar,pressure,counterweight_needle;dual_scale,claude-opus-5-5,yes
 real_f3a8b470cc.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_f441301908.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
 real_f5cd8b1f41.jpg,no,screened at thumbnail size: no single gauge with a readable needle and scale,,,,,,,claude-opus-5-5,no
