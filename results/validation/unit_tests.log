@@ -1,0 +1,42 @@
+test_clean_is_unchanged (test_generator.ConditionTests.test_clean_is_unchanged) ... ok
+test_every_condition_keeps_size_and_mode (test_generator.ConditionTests.test_every_condition_keeps_size_and_mode) ... ok
+test_every_other_condition_changes_the_image (test_generator.ConditionTests.test_every_other_condition_changes_the_image) ... ok
+test_low_contrast_reduces_spread (test_generator.ConditionTests.test_low_contrast_reduces_spread) ... ok
+test_perspective_shrinks_the_far_side (test_generator.ConditionTests.test_perspective_shrinks_the_far_side)
+On a solid black frame, the far edge keeps `squeeze` of its length and the ... ok
+test_unknown_condition_raises (test_generator.ConditionTests.test_unknown_condition_raises) ... ok
+test_label_matches_needle_in_clean_image (test_generator.DatasetTests.test_label_matches_needle_in_clean_image)
+labels.csv must hold the value the needle actually shows. ... ok
+test_writes_images_labels_and_preview (test_generator.DatasetTests.test_writes_images_labels_and_preview) ... ok
+test_angle_endpoints_and_midpoint (test_generator.DialTests.test_angle_endpoints_and_midpoint) ... ok
+test_needle_points_at_the_true_value (test_generator.DialTests.test_needle_points_at_the_true_value)
+The rendered needle must point where value_to_angle says, for both needle colours. ... ok
+test_random_value_is_on_the_grid (test_generator.DialTests.test_random_value_is_on_the_grid) ... ok
+test_render_is_deterministic_for_same_seed (test_generator.DialTests.test_render_is_deterministic_for_same_seed) ... ok
+test_value_outside_scale_is_rejected (test_generator.DialTests.test_value_outside_scale_is_rejected) ... ok
+test_build_model_uses_ollama_section (test_ollama.OllamaConnectionTests.test_build_model_uses_ollama_section) ... ok
+test_connection_refused_is_setup_error (test_ollama.OllamaConnectionTests.test_connection_refused_is_setup_error) ... ok
+test_normalize_host (test_ollama.OllamaConnectionTests.test_normalize_host) ... ok
+test_bad_request_is_permanent (test_ollama.OllamaStubTests.test_bad_request_is_permanent) ... ok
+test_missing_model_is_setup_error (test_ollama.OllamaStubTests.test_missing_model_is_setup_error) ... ok
+test_out_of_memory_is_setup_error (test_ollama.OllamaStubTests.test_out_of_memory_is_setup_error) ... ok
+test_request_format_and_reply (test_ollama.OllamaStubTests.test_request_format_and_reply) ... ok
+test_server_error_is_retryable (test_ollama.OllamaStubTests.test_server_error_is_retryable) ... ok
+test_truncated_reply_reports_stop_reason (test_ollama.OllamaStubTests.test_truncated_reply_reports_stop_reason) ... ok
+test_extracts_first_number (test_scoring.ParseTests.test_extracts_first_number) ... ok
+test_no_number_gives_none (test_scoring.ParseTests.test_no_number_gives_none) ... ok
+test_caches_successful_replies_between_runs (test_scoring.PredictAllTests.test_caches_successful_replies_between_runs) ... ok
+test_writes_markdown_and_csv (test_scoring.ReportTests.test_writes_markdown_and_csv) ... ok
+test_gives_up_after_max_retries (test_scoring.RetryTests.test_gives_up_after_max_retries) ... ok
+test_permanent_error_is_not_retried (test_scoring.RetryTests.test_permanent_error_is_not_retried) ... ok
+test_succeeds_after_transient_failures (test_scoring.RetryTests.test_succeeds_after_transient_failures) ... ok
+test_summary_overall_and_per_condition (test_scoring.ScoringTests.test_summary_overall_and_per_condition) ... ok
+test_tolerance_boundary (test_scoring.ScoringTests.test_tolerance_boundary) ... ok
+test_worst_failures_unparsed_first_then_largest_error (test_scoring.ScoringTests.test_worst_failures_unparsed_first_then_largest_error) ... ok
+test_missing_credentials_stops_the_run (test_scoring.StopReasonAndCredentialsTests.test_missing_credentials_stops_the_run) ... ok
+test_refusal_is_recorded_as_error (test_scoring.StopReasonAndCredentialsTests.test_refusal_is_recorded_as_error) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 0.955s
+
+OK

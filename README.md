@@ -1,0 +1,158 @@
+# Analog meter reading: vision model evaluation
+
+Tests whether vision models can read the needle on round analog meter dials, and reports where they fail.
+
+The pipeline has three parts:
+
+1. **Generate** synthetic dials with a known needle value, plus condition variants (glare, blur, in-plane rotation, perspective tilt, low light, low contrast).
+2. **Query** a vision model with each image and a fixed prompt. Retries on transient errors; every raw reply is logged.
+3. **Score** predictions against true values within a tolerance, and write a report.
+
+## Setup
+
+Requires Python 3.10 or newer.
+
+```powershell
+pip install -r requirements.txt
+```
+
+Two real-model adapters are included:
+
+- `ollama`: a free vision model running locally through [Ollama](https://ollama.com). No key needed.
+- `anthropic`: Claude through the official Anthropic SDK. Needs credentials.
+
+### Local model with Ollama
+
+Install Ollama, then pull the vision model named in `config.json` (`evaluation.ollama.model`, default `qwen2.5vl:7b`, about 6 GB):
+
+```powershell
+ollama pull qwen2.5vl:7b
+```
+
+```powershell
+python run_pipeline.py --adapter ollama
+```
+
+Use `--model qwen2.5vl:3b` (or any other Ollama vision model) on a machine with less memory. If Ollama runs somewhere other than `localhost:11434`, set `OLLAMA_HOST`.
+
+### Claude
+
+To use Claude, give the Anthropic SDK credentials. Never put a key in any file. Either sign in once with the Anthropic CLI (a Claude Console account, no key to copy):
+
+```powershell
+ant auth login
+```
+
+or set an API key for the current terminal:
+
+```powershell
+$env:ANTHROPIC_API_KEY = "your-key-here"
+```
+
+The default model is `claude-opus-5-5` at effort `high`. Thinking is always on for this model and counts against `max_tokens`, which is why `max_tokens` is 16000 even though the answer is one number. Refusal fallbacks to another model are deliberately off, so every scored answer comes from the model named in the report. A refusal is recorded as an error for that image.
+
+## Run the full pipeline
+
+```powershell
+python run_pipeline.py --adapter ollama      # or: --adapter anthropic
+```
+
+Without `--adapter`, the adapter from `config.json` is used. It defaults to `mock`, which always answers 50. Use it only to check that the pipeline runs.
+
+Other options:
+
+- `--model <id>`: override the model id of the chosen adapter.
+- `--skip-generate`: reuse the existing images and labels.
+- `--fresh`: ignore cached replies and call the model again.
+
+Replies that succeeded in an earlier run are reused, so an interrupted run can be resumed. Failed replies are retried.
+
+## Outputs
+
+| Folder / file | Contents |
+|---|---|
+| `data/images/` | Generated dial images |
+| `data/labels/labels.csv` | True value and condition for each image |
+| `data/previews/contact_sheet.png` | Visual check of the generated set |
+| `results/report.md` | Overall accuracy, accuracy per condition, worst failures |
+| `results/report.csv` | Same summary as a table |
+| `results/predictions.csv` | One row per image: prediction, error, correct or not |
+| `results/raw/<model>.jsonl` | Raw model replies, one JSON object per image |
+
+## Configuration
+
+All settings are in `config.json`:
+
+- `dataset.num_base_dials`: how many base dials to generate. Each base dial produces one image per condition.
+- `evaluation.tolerance`: a reading counts as correct if it is within this many units of the true value.
+- `evaluation.prompt`: the question sent with each image.
+- `evaluation.max_retries` and `evaluation.retry_backoff_s`: retry policy for transient errors.
+- `evaluation.worst_k`: how many failures to list in the report.
+- `evaluation.adapter`: default adapter (`mock`, `ollama` or `anthropic`).
+- `evaluation.ollama` and `evaluation.anthropic`: per-adapter settings (model id, host or key variable, timeouts). Keys are never stored here; `anthropic.api_key_env` only names the environment variable to read.
+- `conditions`: which condition variants to generate (`clean`, `glare`, `blur`, `rotation`, `perspective`, `low_light`, `low_contrast`).
+
+The default set is 30 base dials x 7 conditions = 210 images.
+
+## Adding a model
+
+Subclass `VisionModel` in [src/analog_eval/models.py](src/analog_eval/models.py), implement `read_image(image_path, prompt)` and return a `ModelReply`, then register it in `build_model`. Raise `RetryableError` for transient failures, `ModelError` for permanent ones for a single image, and `SetupError` when the model can't be used at all (the run stops).
+
+## Run with Docker
+
+Build the image once:
+
+```powershell
+docker build -t analogg .
+```
+
+Run the mock pipeline, which needs no key. The outputs go to `data/` and `results/` on your machine:
+
+```powershell
+docker run --rm -v "${PWD}/data:/app/data" -v "${PWD}/results:/app/results" analogg
+```
+
+Run the tests and mutation check:
+
+```powershell
+docker run --rm -v "${PWD}/results:/app/results" analogg python validate.py
+```
+
+Run the real evaluation against Ollama running on the host machine:
+
+```powershell
+docker run --rm -e OLLAMA_HOST=http://host.docker.internal:11434 -v "${PWD}/data:/app/data" -v "${PWD}/results:/app/results" analogg python run_pipeline.py --adapter ollama
+```
+
+Or against Claude. `-e ANTHROPIC_API_KEY` passes the key from your current shell without writing it anywhere:
+
+```powershell
+docker run --rm -e ANTHROPIC_API_KEY -v "${PWD}/data:/app/data" -v "${PWD}/results:/app/results" analogg python run_pipeline.py --adapter anthropic
+```
+
+## Tests and validation
+
+Run the unit tests only:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Run the full validation (unit tests plus a mutation check that plants 16 deliberate bugs and confirms the tests catch each one):
+
+```powershell
+python validate.py
+```
+
+The evidence is saved to `results/validation/`: `unit_tests.log`, `mutation_report.md` and `mutation_report.json`.
+
+The tests cover:
+
+- dial geometry, including checking that the needle angle measured from the rendered pixels matches the label;
+- reproducibility and condition variants;
+- the dataset writer;
+- reply parsing and retries;
+- the Ollama adapter against a local stub server (request format, truncated replies, missing model, server errors, Ollama not running);
+- tolerance scoring, caching and the report.
+
+See [TECHNICAL.md](TECHNICAL.md) for design decisions, assumptions, model choices and limitations.

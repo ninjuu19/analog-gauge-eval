@@ -1,0 +1,9 @@
+# Generated outputs are recreated inside the container.
+data/
+results/
+**/__pycache__/
+*.pyc
+.git/
+.venv/
+venv/
+.env

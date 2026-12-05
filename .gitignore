@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+# Generated images are rebuilt exactly from the seed; labels and the preview are kept as samples.
+data/images/
+# Model results are kept only once a real model has run; validation evidence is always kept.
+results/*
+!results/validation/

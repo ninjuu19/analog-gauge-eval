@@ -1,0 +1,149 @@
+{
+  "unit_tests_passed": true,
+  "mutants": [
+    {
+      "name": "needle_offset",
+      "file": "src/analog_eval/dial.py",
+      "old": "needle_angle = value_to_angle(value, spec)",
+      "new": "needle_angle = value_to_angle(min(value + 3, spec.scale_max), spec)",
+      "bug": "Needle drawn 3 units away from the labelled value (wrong ground truth).",
+      "status": "killed",
+      "detail": "test_label_matches_needle_in_clean_image, test_needle_points_at_the_true_value"
+    },
+    {
+      "name": "scale_reversed",
+      "file": "src/analog_eval/dial.py",
+      "old": "return spec.start_angle + frac * spec.sweep_degrees",
+      "new": "return spec.start_angle - frac * spec.sweep_degrees",
+      "bug": "Scale runs anticlockwise: every needle angle is mirrored.",
+      "status": "killed",
+      "detail": "test_angle_endpoints_and_midpoint"
+    },
+    {
+      "name": "value_off_scale",
+      "file": "src/analog_eval/dial.py",
+      "old": "rng.randint(0, steps)",
+      "new": "rng.randint(0, steps - 1)",
+      "bug": "Top of the scale (100) can never be drawn as a true value.",
+      "status": "killed",
+      "detail": "test_random_value_is_on_the_grid"
+    },
+    {
+      "name": "label_off_by_one",
+      "file": "src/analog_eval/dataset.py",
+      "old": "\"true_value\": f\"{value:g}\"",
+      "new": "\"true_value\": f\"{value + 1:g}\"",
+      "bug": "labels.csv records a value one unit away from the rendered needle.",
+      "status": "killed",
+      "detail": "test_label_matches_needle_in_clean_image"
+    },
+    {
+      "name": "contrast_noop",
+      "file": "src/analog_eval/conditions.py",
+      "old": "ImageEnhance.Contrast(img).enhance(factor)",
+      "new": "ImageEnhance.Contrast(img).enhance(1.0)",
+      "bug": "low_contrast condition silently leaves the image unchanged.",
+      "status": "killed",
+      "detail": "test_every_other_condition_changes_the_image, test_low_contrast_reduces_spread"
+    },
+    {
+      "name": "tolerance_strict",
+      "file": "src/analog_eval/scoring.py",
+      "old": "<= tolerance + 1e-9",
+      "new": "< tolerance - 1e-9",
+      "bug": "A reading exactly at the tolerance boundary is scored as wrong.",
+      "status": "killed",
+      "detail": "test_tolerance_boundary"
+    },
+    {
+      "name": "none_counts_correct",
+      "file": "src/analog_eval/scoring.py",
+      "old": "    if predicted is None:\n        return False",
+      "new": "    if predicted is None:\n        return True",
+      "bug": "Unparsed or failed replies are scored as correct.",
+      "status": "killed",
+      "detail": "test_summary_overall_and_per_condition, test_tolerance_boundary, test_worst_failures_unparsed_first_then_largest_error"
+    },
+    {
+      "name": "accuracy_wrong_denominator",
+      "file": "src/analog_eval/scoring.py",
+      "old": "\"accuracy\": _ratio(correct, n)",
+      "new": "\"accuracy\": _ratio(correct, n + 1)",
+      "bug": "Reported accuracy is computed over the wrong number of images.",
+      "status": "killed",
+      "detail": "test_summary_overall_and_per_condition"
+    },
+    {
+      "name": "worst_failures_reversed",
+      "file": "src/analog_eval/scoring.py",
+      "old": "return (1, -p[\"abs_error\"])",
+      "new": "return (1, p[\"abs_error\"])",
+      "bug": "Worst-failures list shows the smallest errors first.",
+      "status": "killed",
+      "detail": "test_worst_failures_unparsed_first_then_largest_error"
+    },
+    {
+      "name": "negative_numbers_lost",
+      "file": "src/analog_eval/evaluate.py",
+      "old": "_NUMBER = re.compile(r\"-?\\d+(?:\\.\\d+)?\")",
+      "new": "_NUMBER = re.compile(r\"\\d+(?:\\.\\d+)?\")",
+      "bug": "A reply of -3 is parsed as 3.",
+      "status": "killed",
+      "detail": "test_extracts_first_number"
+    },
+    {
+      "name": "one_retry_too_few",
+      "file": "src/analog_eval/evaluate.py",
+      "old": "if attempts > max_retries:",
+      "new": "if attempts >= max_retries:",
+      "bug": "The model is called one time fewer than max_retries allows.",
+      "status": "killed",
+      "detail": "test_gives_up_after_max_retries"
+    },
+    {
+      "name": "refusal_ignored",
+      "file": "src/analog_eval/evaluate.py",
+      "old": "reply.stop_reason not in (None, \"end_turn\")",
+      "new": "reply.stop_reason not in (None, \"end_turn\", \"refusal\")",
+      "bug": "A refused request is not flagged as an error.",
+      "status": "killed",
+      "detail": "test_refusal_is_recorded_as_error"
+    },
+    {
+      "name": "perspective_noop",
+      "file": "src/analog_eval/conditions.py",
+      "old": "coeffs = _perspective_coeffs([tl, tr, br, bl], [(0, 0), (w, 0), (w, h), (0, h)])",
+      "new": "coeffs = _perspective_coeffs([(0, 0), (w, 0), (w, h), (0, h)], [(0, 0), (w, 0), (w, h), (0, h)])",
+      "bug": "perspective condition silently leaves the image unchanged.",
+      "status": "killed",
+      "detail": "test_every_other_condition_changes_the_image, test_perspective_shrinks_the_far_side"
+    },
+    {
+      "name": "perspective_inverted",
+      "file": "src/analog_eval/conditions.py",
+      "old": "coeffs = _perspective_coeffs([tl, tr, br, bl], [(0, 0), (w, 0), (w, h), (0, h)])",
+      "new": "coeffs = _perspective_coeffs([(0, 0), (w, 0), (w, h), (0, h)], [tl, tr, br, bl])",
+      "bug": "Tilt goes the wrong way: the far side is enlarged instead of shrunk.",
+      "status": "killed",
+      "detail": "test_perspective_shrinks_the_far_side"
+    },
+    {
+      "name": "ollama_truncation_ignored",
+      "file": "src/analog_eval/models.py",
+      "old": "stop_reason=None if done_reason in (None, \"stop\") else done_reason",
+      "new": "stop_reason=None if done_reason in (None, \"stop\", \"length\") else done_reason",
+      "bug": "A cut-off Ollama reply is scored as if it were complete.",
+      "status": "killed",
+      "detail": "test_truncated_reply_reports_stop_reason"
+    },
+    {
+      "name": "ollama_missing_model_retried",
+      "file": "src/analog_eval/models.py",
+      "old": "if exc.code == 404:",
+      "new": "if exc.code == 404 and False:",
+      "bug": "A model that is not installed is retried per image instead of stopping the run.",
+      "status": "killed",
+      "detail": "test_missing_model_is_setup_error"
+    }
+  ]
+}
