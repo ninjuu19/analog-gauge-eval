@@ -1,0 +1,10 @@
+scope,condition,n,correct,accuracy_pct,unparsed,mae
+overall,all,240,72,30.0,0,19.233
+condition,clean,30,10,33.3,0,17.067
+condition,glare,30,9,30.0,0,20.867
+condition,blur,30,11,36.7,0,21.367
+condition,rotation,30,9,30.0,0,15.700
+condition,perspective,30,8,26.7,0,16.867
+condition,low_light,30,7,23.3,0,20.900
+condition,low_contrast,30,10,33.3,0,15.367
+condition,counterweight,30,8,26.7,0,25.733

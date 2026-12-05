@@ -117,6 +117,7 @@ The SDK's own retries are turned off, so the attempt count in the logs is exact.
 - **Evaluated model: Claude Opus 5.5 (`claude-opus-5-5`)**, Anthropic's default current model, run at effort `high`. Thinking is always on for this model and counts against `max_tokens`, so `max_tokens` is 16000 even though the answer is a single number.
 - **No refusal fallback.** The Claude API can re-run a refused request on another model. That is deliberately disabled here: in an evaluation, an answer silently produced by a different model would be scored as the evaluated model's answer. A refusal is recorded as an error for that image instead.
 - **Local open model: Qwen2.5-VL 7B through Ollama (`qwen2.5vl:7b`)**, temperature 0. Chosen because it is free, runs on a laptop, and is one of the stronger open vision-language models for reading text and fine detail in images. It gives a reproducible baseline that anyone can rerun without an account; `--model` swaps in any other Ollama vision model.
+- **Second open model: Gemma 3 4B (`gemma3:4b`)**, from a different developer (Google) and architecture, small enough to run fully on the GPU. Chosen to check whether Qwen's failures are shared or model-specific.
 - An Ollama reply cut off by the length limit (`done_reason: "length"`) is recorded as an error, like a Claude refusal, rather than scored.
 
 ## 6. Assumptions
@@ -163,7 +164,7 @@ No generated outputs or model replies are hand-edited.
 - **Small real set.** 40 usable photos, mostly from museums and wiki articles, and half of them read 0 (unpressurised gauges on display). One photo changes the real accuracy by 2.5 points. Labels were made by one annotator and checked by one person; there is no second independent labelling.
 - One dial design family, one scale range, integer values.
 - **Fonts.** The dial uses Arial on Windows and DejaVu Sans on Linux and in Docker. The true values and condition parameters are identical across platforms because they come from the seed, but the pixels differ slightly by font.
-- Two prompt variants are compared; run-to-run variance is not measured (temperature 0, one call per image). Only one model (Qwen2.5-VL 7B) has been run so far; the Claude adapter is built and tested but needs an API key.
+- Two prompt variants and two small open models (Qwen2.5-VL 7B, Gemma 3 4B) are compared; run-to-run variance is not measured (temperature 0, one call per image). Large hosted models are not tested; the Claude adapter is built and tested but was not run.
 
 ## 9. Reused components and tools
 
@@ -181,7 +182,7 @@ The code was written with the help of Claude Code (Anthropic's coding agent). Th
 
 ## 10. Findings
 
-Model: Qwen2.5-VL 7B (`qwen2.5vl:7b`) through Ollama, temperature 0, one call per image. Full tables: `results/comparison.md` and the per-run `report.md` files.
+Models: Qwen2.5-VL 7B (`qwen2.5vl:7b`, Alibaba) and Gemma 3 4B (`gemma3:4b`, Google), both through Ollama, temperature 0, one call per image. Points 1–4 describe Qwen; point 5 compares Gemma. Full tables: `results/comparison.md` and the per-run `report.md` files.
 
 | | Synthetic, all (±2) | Synthetic, clean | Synthetic, counterweight | Real photos ±2% | Real photos ±5% |
 |---|---|---|---|---|---|
@@ -196,4 +197,16 @@ Model: Qwen2.5-VL 7B (`qwen2.5vl:7b`) through Ollama, temperature 0, one call pe
 
 **4. Telling the model what to do made it worse.** The `pointer_hint` prompt explains that the pointer is the long thin end and asks it to count minor ticks. On real photos it changed nothing: still 5/40, and still 1/23 zero gauges read as 0. On synthetic dials accuracy fell from 65.8% to 47.1%, in every condition. It did break the rounding habit (200/240 multiples of 5 instead of 240/240), but precision within ±1 stayed the same (79/210) while the upward bias doubled (+2.0 to +4.0): 87 now becomes 92 instead of 85. The model follows the instruction to count ticks without being able to do it. A prompt is not a fix for this failure.
 
-**What this means in practice.** A 7B open vision model should not be trusted to read pressure gauges unattended: on real photos it misses by more than 5% of span four times out of five, and its worst errors are confident readings of the wrong end of the needle, the kind that hides a real fault or raises a false alarm. The synthetic counterweight condition reproduces this failure cheaply, so it can be used to screen other models before any real-photo labelling.
+**5. A second model fails the same way, only worse.** Gemma 3 4B scores 30.0% on synthetic dials (Qwen: 65.8%) and 10.0% on real photos (Qwen: 12.5%).
+
+| | Synthetic (±2) | Synthetic, counterweight | Real ±2% | Real ±5% | Real gauges at 0 read as 0 |
+|---|---|---|---|---|---|
+| Qwen2.5-VL 7B, baseline | 65.8% | 50.0% | 12.5% | 20.0% | 1 / 23 |
+| Gemma 3 4B, baseline | 30.0% | 26.7% | 10.0% | 12.5% | 0 / 23 |
+| Gemma 3 4B, pointer_hint | 32.1% | 20.0% | 2.5% | 7.5% | 0 / 23 |
+
+Gemma's accuracy is flat across conditions (23–37%, clean 33%): blur or glare make no difference because it is barely reading the needle in the first place. Its answers cluster on round numbers (50, 40, 80, 60 are a third of all replies; 163/240 are multiples of 10) and run high (mean signed error +14.6, MAE 19.2). On real photos it never reads a gauge at rest as 0. The `pointer_hint` prompt again does not help: it nudges synthetic accuracy by two points but halves real-photo accuracy (10% to 2.5%).
+
+What the two models share is the important part: **both fail on counterweighted needles and on gauges at rest, and a prompt does not fix either.** That makes the failure a property of current small open vision models, not a quirk of one model, and it shows the benchmark separates a stronger model from a weaker one (65.8% vs 30.0% synthetic) even where both fail on real photos.
+
+**What this means in practice.** Neither small open vision model tested should be trusted to read pressure gauges unattended: on real photos it misses by more than 5% of span four times out of five, and its worst errors are confident readings of the wrong end of the needle, the kind that hides a real fault or raises a false alarm. The synthetic counterweight condition reproduces this failure cheaply, so it can be used to screen other models before any real-photo labelling.

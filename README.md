@@ -9,16 +9,18 @@ It runs on two datasets:
 
 ## Results so far
 
-Qwen2.5-VL 7B through Ollama:
+Two open models through Ollama:
 
-| Prompt | Synthetic (±2 units) | Synthetic, counterweight needle | Real photos (±2% of span) | Real photos (±5%) |
+| Model / prompt | Synthetic (±2 units) | Synthetic, counterweight needle | Real photos (±2% of span) | Real photos (±5%) |
 |---|---|---|---|---|
-| `baseline` | 65.8% | 50.0% | 12.5% | 20.0% |
-| `pointer_hint` | 47.1% | 33.3% | 12.5% | 22.5% |
+| Qwen2.5-VL 7B / `baseline` | 65.8% | 50.0% | 12.5% | 20.0% |
+| Qwen2.5-VL 7B / `pointer_hint` | 47.1% | 33.3% | 12.5% | 22.5% |
+| Gemma 3 4B / `baseline` | 30.0% | 26.7% | 10.0% | 12.5% |
+| Gemma 3 4B / `pointer_hint` | 32.1% | 20.0% | 2.5% | 7.5% |
 
-- Every baseline answer is a multiple of 5: the model doesn't count minor ticks.
-- On real gauges it often reads the counterweight end of the needle; 22 of 23 gauges at 0 were misread.
-- Explaining the counterweight and asking it to count ticks did not help, and on synthetic dials it made readings worse.
+- Every Qwen baseline answer is a multiple of 5: it doesn't count minor ticks. Gemma mostly guesses round numbers and reads high.
+- On real gauges both models read the counterweight end of the needle: of 23 gauges at 0, Qwen read one correctly and Gemma none.
+- Explaining the counterweight and asking for tick counting did not help either model on real photos.
 
 Details: [TECHNICAL.md, section 10](TECHNICAL.md#10-findings) and `results/comparison.md`.
 
