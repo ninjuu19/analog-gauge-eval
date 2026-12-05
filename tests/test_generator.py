@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import numpy as np  # noqa: E402
 from PIL import Image, ImageStat  # noqa: E402
 
-from analog_eval.conditions import CONDITIONS, apply_condition  # noqa: E402
+from analog_eval.conditions import CONDITIONS, RENDER_CONDITIONS, apply_condition  # noqa: E402
 from analog_eval.dataset import LABEL_FIELDS, generate_dataset  # noqa: E402
 from analog_eval.dial import (  # noqa: E402
     FACE_COLOURS,
@@ -36,7 +36,7 @@ def needle_colour_for(rng_seed):
     return rng.choice(NEEDLE_COLOURS)
 
 
-def measured_needle_angle(img: Image.Image, colour) -> float:
+def measured_needle_angle(img: Image.Image, colour, ring=(0.15, 0.50)) -> float:
     """Needle direction read back from the pixels, in degrees clockwise from 12 o'clock.
 
     Uses only pixels of the needle colour in a ring between the hub and the scale
@@ -48,7 +48,7 @@ def measured_needle_angle(img: Image.Image, colour) -> float:
     dx, dy = xs - w / 2, ys - h / 2
     dist = np.hypot(dx, dy)
     colour_match = np.all(np.abs(arr - np.array(colour)) < 30, axis=2)
-    mask = colour_match & (dist > 0.15 * face_radius) & (dist < 0.50 * face_radius)
+    mask = colour_match & (dist > ring[0] * face_radius) & (dist < ring[1] * face_radius)
     if mask.sum() < 20:
         raise AssertionError("needle pixels not found")
     return math.degrees(math.atan2(dx[mask].sum(), -dy[mask].sum()))
@@ -98,6 +98,26 @@ class DialTests(unittest.TestCase):
                 )
 
 
+    def test_counterweight_pointer_and_wedge(self):
+        """Counterweight style: the thin pointer (outer ring) is at the true value and the
+        broad wedge (inner ring) points the opposite way. Rendered at 512 px because the
+        thin pointer is only about 2 px wide at 256 px."""
+        spec = DialSpec(image_size=512)
+        for seed in ("a", "b", "c", "d"):
+            colour = needle_colour_for(seed)
+            for value in (0, 13, 50, 77, 100):
+                img = render_dial(value, spec, random.Random(seed), needle_style="counterweight")
+                expected = value_to_angle(value, spec)
+                pointer = measured_needle_angle(img, colour, ring=(0.40, 0.58))
+                wedge = measured_needle_angle(img, colour, ring=(0.12, 0.30))
+                self.assertLess(angle_diff(pointer, expected), ANGLE_TOLERANCE_DEG, f"{seed} {value}")
+                self.assertLess(angle_diff(wedge, expected + 180), 5.0, f"{seed} {value}")
+
+    def test_unknown_needle_style_raises(self):
+        with self.assertRaises(ValueError):
+            render_dial(10, DialSpec(image_size=64), random.Random(0), needle_style="arrow")
+
+
 class ConditionTests(unittest.TestCase):
     def setUp(self):
         self.base = render_dial(40, DialSpec(image_size=128), random.Random(1))
@@ -110,8 +130,8 @@ class ConditionTests(unittest.TestCase):
 
     def test_every_other_condition_changes_the_image(self):
         for cond in CONDITIONS:
-            if cond == "clean":
-                continue
+            if cond == "clean" or cond in RENDER_CONDITIONS:
+                continue  # render conditions change the drawing; checked in the dataset test
             img, params = apply_condition(self.base, cond, random.Random(5))
             self.assertNotEqual(img.tobytes(), self.base.tobytes(), cond)
             self.assertTrue(params, cond)
@@ -179,6 +199,29 @@ class DatasetTests(unittest.TestCase):
             self.assertTrue((root / "prev" / "sheet.png").exists())
             for r in rows:
                 self.assertTrue((root / "img" / r["image"]).exists())
+
+    def test_counterweight_variant_is_the_same_dial_with_another_needle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg = {
+                "seed": 3,
+                "dial": {"image_size": 256},
+                "dataset": {"num_base_dials": 3, "images_dir": "img",
+                            "labels_path": "labels.csv", "preview_path": "sheet.png"},
+                "conditions": ["clean", "counterweight"],
+            }
+            rows = generate_dataset(cfg, root)
+            by = {(r["base_id"], r["condition"]): r for r in rows}
+            for base_id in range(3):
+                clean, cw = by[(base_id, "clean")], by[(base_id, "counterweight")]
+                self.assertEqual(clean["true_value"], cw["true_value"])
+                self.assertEqual(cw["condition_params"], "needle=counterweight")
+                a = np.asarray(Image.open(root / "img" / clean["image"]), dtype=np.int16)
+                b = np.asarray(Image.open(root / "img" / cw["image"]), dtype=np.int16)
+                changed = (np.abs(a - b).sum(axis=2) > 60).mean()
+                # Only the needle differs: a small but non-zero share of pixels.
+                self.assertGreater(changed, 0.002)
+                self.assertLess(changed, 0.08)
 
     def test_label_matches_needle_in_clean_image(self):
         """labels.csv must hold the value the needle actually shows."""

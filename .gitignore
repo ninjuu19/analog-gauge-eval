@@ -5,6 +5,17 @@ venv/
 .env
 # Generated images are rebuilt exactly from the seed; labels and the preview are kept as samples.
 data/images/
-# Model results are kept only once a real model has run; validation evidence is always kept.
+# Real photos are third-party (Commons licences); fetch_real_photos.py re-downloads them.
+data/real/images/
+data/real/label_check/
+# Results: keep validation evidence, the per-run folders and the comparison.
 results/*
 !results/validation/
+!results/synthetic/
+!results/real/
+!results/comparison.md
+# Early single-run trial, written before runs had their own folders.
+results/real/report.md
+results/real/predictions.csv
+results/real/summary.json
+results/real/raw/

@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 FACE_COLOURS = [(246, 242, 228), (236, 240, 232), (240, 236, 224)]
 NEEDLE_COLOURS = [(200, 30, 30), (25, 25, 25)]
 UNITS = ["psi", "bar", "kPa", "%"]
+NEEDLE_STYLES = ("plain", "counterweight")
 
 
 @dataclass(frozen=True)
@@ -52,10 +53,19 @@ def random_value(spec: DialSpec, rng: random.Random) -> float:
     return spec.scale_min + rng.randint(0, steps) * spec.value_step
 
 
-def render_dial(value: float, spec: DialSpec, rng: random.Random) -> Image.Image:
-    """Render one dial with the needle at `value`. Cosmetic choices come from `rng`."""
+def render_dial(
+    value: float, spec: DialSpec, rng: random.Random, needle_style: str = "plain"
+) -> Image.Image:
+    """Render one dial with the needle at `value`. Cosmetic choices come from `rng`.
+
+    needle_style "plain" is a straight needle with a short tail. "counterweight" is the
+    design of most real Bourdon gauges: a long thin pointer plus a short, broad wedge on
+    the opposite side that balances it. The wedge is not the reading.
+    """
     if not spec.scale_min <= value <= spec.scale_max:
         raise ValueError(f"value {value} outside scale [{spec.scale_min}, {spec.scale_max}]")
+    if needle_style not in NEEDLE_STYLES:
+        raise ValueError(f"unknown needle_style {needle_style!r}; use one of {NEEDLE_STYLES}")
 
     face = rng.choice(FACE_COLOURS)
     needle_colour = rng.choice(NEEDLE_COLOURS)
@@ -92,8 +102,17 @@ def render_dial(value: float, spec: DialSpec, rng: random.Random) -> Image.Image
 
     needle_angle = value_to_angle(value, spec)
     tip = _polar(c, c, r * 0.80, needle_angle)
-    tail = _polar(c, c, -r * 0.12, needle_angle)
-    draw.line([tail, tip], fill=needle_colour, width=max(2, int(s * 0.012)))
+    if needle_style == "plain":
+        tail = _polar(c, c, -r * 0.12, needle_angle)
+        draw.line([tail, tip], fill=needle_colour, width=max(2, int(s * 0.012)))
+    else:
+        draw.line([(c, c), tip], fill=needle_colour, width=max(2, int(s * 0.008)))
+        back = needle_angle + 180
+        # Broad wedge pointing away from the reading, out to 0.32 r.
+        wedge = [_polar(c, c, s * 0.02, back - 90), _polar(c, c, r * 0.32, back - 13),
+                 _polar(c, c, r * 0.34, back), _polar(c, c, r * 0.32, back + 13),
+                 _polar(c, c, s * 0.02, back + 90)]
+        draw.polygon(wedge, fill=needle_colour)
     hub = s * 0.035
     draw.ellipse([c - hub, c - hub, c + hub, c + hub], fill=needle_colour)
 

@@ -18,10 +18,23 @@
     "preview_path": "data/previews/contact_sheet.png",
     "preview_bases": 6
   },
-  "conditions": ["clean", "glare", "blur", "rotation", "perspective", "low_light", "low_contrast"],
+  "conditions": [
+    "clean",
+    "glare",
+    "blur",
+    "rotation",
+    "perspective",
+    "low_light",
+    "low_contrast",
+    "counterweight"
+  ],
   "evaluation": {
     "adapter": "mock",
-    "prompt": "This image shows a round analog meter dial. Read the needle position against the printed scale and reply with only the number it points to. No units, no words.",
+    "prompt_variant": "baseline",
+    "prompts": {
+      "baseline": "This image shows a round analog meter dial. Read the needle position against the printed scale and reply with only the number it points to. No units, no words.",
+      "pointer_hint": "This image shows a round analog meter dial. The needle's pointer is its long, thin end; ignore any short, wide counterweight on the opposite side of the hub. Find the numbered marks on either side of the pointer tip, then count the small tick marks between them to get the exact value. Reply with only the number it points to. No units, no words."
+    },
     "tolerance": 2,
     "max_retries": 3,
     "retry_backoff_s": 2.0,

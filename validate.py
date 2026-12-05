@@ -1,6 +1,6 @@
 """Validation evidence: run the unit tests, then prove they catch deliberately broken code.
 
-Mutation check: each mutant copies src/ and tests/ to a temporary folder, plants one
+Mutation check: each mutant copies src/, tests/ and the scripts the tests import to a temporary folder, plants one
 known bug in the copy, and runs the full test suite there. A mutant is "killed" when at
 least one test fails. A surviving mutant means the tests would not notice that bug.
 The real source files are never modified.
@@ -138,6 +138,30 @@ MUTANTS = [
         "if exc.code == 404 and False:",
         "A model that is not installed is retried per image instead of stopping the run.",
     ),
+    Mutant(
+        "counterweight_wedge_on_pointer_side", "src/analog_eval/dial.py",
+        "back = needle_angle + 180",
+        "back = needle_angle",
+        "The counterweight wedge sits on the reading side, so the 'counterweight' images test nothing.",
+    ),
+    Mutant(
+        "counterweight_not_rendered", "src/analog_eval/dataset.py",
+        "if condition in RENDER_CONDITIONS:",
+        "if False:",
+        "The counterweight condition silently reuses the plain needle.",
+    ),
+    Mutant(
+        "real_error_over_max", "run_real.py",
+        'span = r["scale_max"] - r["scale_min"]',
+        'span = r["scale_max"]',
+        "Real-photo error divided by the scale maximum, not the span (wrong for gauges not starting at 0).",
+    ),
+    Mutant(
+        "real_unusable_rows_scored", "run_real.py",
+        'if r["usable"] == "yes"]',
+        'if r["usable"] != "maybe"]',
+        "Photos marked unusable are loaded and scored.",
+    ),
 ]
 
 
@@ -152,6 +176,8 @@ def copy_project(dest: Path) -> None:
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
     shutil.copytree(ROOT / "src", dest / "src", ignore=ignore)
     shutil.copytree(ROOT / "tests", dest / "tests", ignore=ignore)
+    for script in ("run_real.py", "compare.py"):  # imported by tests/test_real.py and test_compare.py
+        shutil.copy2(ROOT / script, dest / script)
 
 
 def run_mutant(m: Mutant) -> dict:

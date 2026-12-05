@@ -52,6 +52,7 @@ def _markdown(summary: dict[str, Any], failures: list[dict[str, Any]], meta: dic
         "# Analog meter reading: evaluation report",
         "",
         f"- Model: `{meta['model']}` (adapter: `{meta['adapter']}`)",
+        f"- Prompt variant: `{meta.get('prompt_variant', 'baseline')}`",
         f"- Tolerance: ±{summary['tolerance']:g} units",
         f"- Dataset: {meta['dataset_images']} images, seed {meta['seed']}",
         f"- Run at: {meta['run_at']}",

@@ -9,7 +9,7 @@ from typing import Any
 
 from PIL import Image, ImageDraw
 
-from .conditions import CONDITIONS, apply_condition
+from .conditions import CONDITIONS, RENDER_CONDITIONS, apply_condition
 from .dial import DialSpec, load_font, random_value, render_dial
 
 LABEL_FIELDS = ["image", "base_id", "condition", "condition_params", "true_value"]
@@ -38,7 +38,12 @@ def generate_dataset(cfg: dict[str, Any], project_root: Path) -> list[dict[str, 
 
         for condition in conditions:
             cond_rng = random.Random(f"{seed}-{base_id}-{condition}")
-            img, params = apply_condition(base, condition, cond_rng)
+            source = base
+            if condition in RENDER_CONDITIONS:
+                # Same dial seed, so face, colours and unit match the clean image.
+                source = render_dial(value, spec, random.Random(f"{seed}-{base_id}-dial"),
+                                     needle_style=RENDER_CONDITIONS[condition])
+            img, params = apply_condition(source, condition, cond_rng)
             name = f"dial_{base_id:04d}_{condition}.png"
             img.save(images_dir / name)
             rows.append(

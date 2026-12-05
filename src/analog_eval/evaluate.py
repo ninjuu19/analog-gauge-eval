@@ -85,7 +85,11 @@ def predict_all(
     log: Callable[[str], None] = print,
     sleep: Callable[[float], None] = time.sleep,
 ) -> list[dict[str, Any]]:
-    """Ask the model about every labelled image. Every raw reply is appended to `raw_path`."""
+    """Ask the model about every labelled image. Every raw reply is appended to `raw_path`.
+
+    A row may carry its own "prompt" (real photos name the unit to read); otherwise
+    `prompt` is used.
+    """
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     cache = {} if fresh else _load_cache(raw_path)
     predictions: list[dict[str, Any]] = []
@@ -98,7 +102,7 @@ def predict_all(
                 status = "cached"
             else:
                 reply, attempts, error = call_with_retries(
-                    model, images_dir / name, prompt, max_retries, backoff_s, sleep
+                    model, images_dir / name, row.get("prompt") or prompt, max_retries, backoff_s, sleep
                 )
                 if reply is not None and reply.stop_reason not in (None, "end_turn"):
                     # e.g. "refusal" or "max_tokens": keep the reply text but flag it,
@@ -120,7 +124,7 @@ def predict_all(
             predictions.append(
                 {
                     "image": name,
-                    "base_id": row["base_id"],
+                    "base_id": row.get("base_id", ""),
                     "condition": row["condition"],
                     "true_value": row["true_value"],
                     "predicted": predicted,

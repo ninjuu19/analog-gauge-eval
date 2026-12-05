@@ -8,7 +8,7 @@
       "new": "needle_angle = value_to_angle(min(value + 3, spec.scale_max), spec)",
       "bug": "Needle drawn 3 units away from the labelled value (wrong ground truth).",
       "status": "killed",
-      "detail": "test_label_matches_needle_in_clean_image, test_needle_points_at_the_true_value"
+      "detail": "test_label_matches_needle_in_clean_image, test_counterweight_pointer_and_wedge, test_needle_points_at_the_true_value"
     },
     {
       "name": "scale_reversed",
@@ -144,6 +144,42 @@
       "bug": "A model that is not installed is retried per image instead of stopping the run.",
       "status": "killed",
       "detail": "test_missing_model_is_setup_error"
+    },
+    {
+      "name": "counterweight_wedge_on_pointer_side",
+      "file": "src/analog_eval/dial.py",
+      "old": "back = needle_angle + 180",
+      "new": "back = needle_angle",
+      "bug": "The counterweight wedge sits on the reading side, so the 'counterweight' images test nothing.",
+      "status": "killed",
+      "detail": "test_counterweight_pointer_and_wedge"
+    },
+    {
+      "name": "counterweight_not_rendered",
+      "file": "src/analog_eval/dataset.py",
+      "old": "if condition in RENDER_CONDITIONS:",
+      "new": "if False:",
+      "bug": "The counterweight condition silently reuses the plain needle.",
+      "status": "killed",
+      "detail": "test_counterweight_variant_is_the_same_dial_with_another_needle"
+    },
+    {
+      "name": "real_error_over_max",
+      "file": "run_real.py",
+      "old": "span = r[\"scale_max\"] - r[\"scale_min\"]",
+      "new": "span = r[\"scale_max\"]",
+      "bug": "Real-photo error divided by the scale maximum, not the span (wrong for gauges not starting at 0).",
+      "status": "killed",
+      "detail": "test_error_is_percent_of_span_not_of_max"
+    },
+    {
+      "name": "real_unusable_rows_scored",
+      "file": "run_real.py",
+      "old": "if r[\"usable\"] == \"yes\"]",
+      "new": "if r[\"usable\"] != \"maybe\"]",
+      "bug": "Photos marked unusable are loaded and scored.",
+      "status": "killed",
+      "detail": "test_only_usable_rows_are_loaded_and_prompt_names_the_unit"
     }
   ]
 }

@@ -1,16 +1,16 @@
 # Validation report
 
-- Run at: 2026-12-05T19:37:07+00:00
-- Python: 3.13.18 on linux
-- Unit tests: **PASS** (Ran 34 tests in 0.955s); full log in `unit_tests.log`
-- Mutation score: **16 / 16 mutants killed**
+- Run at: 2026-12-06T02:22:54+05:30
+- Python: 3.13.9 on win32
+- Unit tests: **PASS** (Ran 43 tests in 6.317s); full log in `unit_tests.log`
+- Mutation score: **20 / 20 mutants killed**
 
 Each mutant plants one deliberate bug in a copy of the code and reruns the tests.
 "Killed" means at least one test failed, so the tests would catch that bug.
 
 | Mutant | File | Planted bug | Result | Tests that caught it |
 |---|---|---|---|---|
-| needle_offset | `src/analog_eval/dial.py` | Needle drawn 3 units away from the labelled value (wrong ground truth). | killed | test_label_matches_needle_in_clean_image, test_needle_points_at_the_true_value |
+| needle_offset | `src/analog_eval/dial.py` | Needle drawn 3 units away from the labelled value (wrong ground truth). | killed | test_label_matches_needle_in_clean_image, test_counterweight_pointer_and_wedge, test_needle_points_at_the_true_value |
 | scale_reversed | `src/analog_eval/dial.py` | Scale runs anticlockwise: every needle angle is mirrored. | killed | test_angle_endpoints_and_midpoint |
 | value_off_scale | `src/analog_eval/dial.py` | Top of the scale (100) can never be drawn as a true value. | killed | test_random_value_is_on_the_grid |
 | label_off_by_one | `src/analog_eval/dataset.py` | labels.csv records a value one unit away from the rendered needle. | killed | test_label_matches_needle_in_clean_image |
@@ -26,3 +26,7 @@ Each mutant plants one deliberate bug in a copy of the code and reruns the tests
 | perspective_inverted | `src/analog_eval/conditions.py` | Tilt goes the wrong way: the far side is enlarged instead of shrunk. | killed | test_perspective_shrinks_the_far_side |
 | ollama_truncation_ignored | `src/analog_eval/models.py` | A cut-off Ollama reply is scored as if it were complete. | killed | test_truncated_reply_reports_stop_reason |
 | ollama_missing_model_retried | `src/analog_eval/models.py` | A model that is not installed is retried per image instead of stopping the run. | killed | test_missing_model_is_setup_error |
+| counterweight_wedge_on_pointer_side | `src/analog_eval/dial.py` | The counterweight wedge sits on the reading side, so the 'counterweight' images test nothing. | killed | test_counterweight_pointer_and_wedge |
+| counterweight_not_rendered | `src/analog_eval/dataset.py` | The counterweight condition silently reuses the plain needle. | killed | test_counterweight_variant_is_the_same_dial_with_another_needle |
+| real_error_over_max | `run_real.py` | Real-photo error divided by the scale maximum, not the span (wrong for gauges not starting at 0). | killed | test_error_is_percent_of_span_not_of_max |
+| real_unusable_rows_scored | `run_real.py` | Photos marked unusable are loaded and scored. | killed | test_only_usable_rows_are_loaded_and_prompt_names_the_unit |

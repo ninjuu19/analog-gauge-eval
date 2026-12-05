@@ -14,7 +14,13 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 CONDITIONS = (
     "clean", "glare", "blur", "rotation", "perspective", "low_light", "low_contrast",
+    "counterweight",
 )
+
+# Conditions that change how the dial is drawn rather than the photo of it. The dataset
+# renders these from scratch with the given needle style (same face, same value); the
+# image transform is then a no-op.
+RENDER_CONDITIONS = {"counterweight": "counterweight"}
 
 WHITE = (255, 255, 255)
 
@@ -112,6 +118,7 @@ _TRANSFORMS: dict[str, Callable[[Image.Image, random.Random], tuple[Image.Image,
     "perspective": _perspective,
     "low_light": _low_light,
     "low_contrast": _low_contrast,
+    "counterweight": lambda img, rng: (img.copy(), "needle=counterweight"),
 }
 
 

@@ -1,3 +1,5 @@
+test_no_runs (test_compare.CompareTests.test_no_runs) ... ok
+test_runs_from_both_datasets_are_joined_by_name (test_compare.CompareTests.test_runs_from_both_datasets_are_joined_by_name) ... ok
 test_clean_is_unchanged (test_generator.ConditionTests.test_clean_is_unchanged) ... ok
 test_every_condition_keeps_size_and_mode (test_generator.ConditionTests.test_every_condition_keeps_size_and_mode) ... ok
 test_every_other_condition_changes_the_image (test_generator.ConditionTests.test_every_other_condition_changes_the_image) ... ok
@@ -5,14 +7,18 @@ test_low_contrast_reduces_spread (test_generator.ConditionTests.test_low_contras
 test_perspective_shrinks_the_far_side (test_generator.ConditionTests.test_perspective_shrinks_the_far_side)
 On a solid black frame, the far edge keeps `squeeze` of its length and the ... ok
 test_unknown_condition_raises (test_generator.ConditionTests.test_unknown_condition_raises) ... ok
+test_counterweight_variant_is_the_same_dial_with_another_needle (test_generator.DatasetTests.test_counterweight_variant_is_the_same_dial_with_another_needle) ... ok
 test_label_matches_needle_in_clean_image (test_generator.DatasetTests.test_label_matches_needle_in_clean_image)
 labels.csv must hold the value the needle actually shows. ... ok
 test_writes_images_labels_and_preview (test_generator.DatasetTests.test_writes_images_labels_and_preview) ... ok
 test_angle_endpoints_and_midpoint (test_generator.DialTests.test_angle_endpoints_and_midpoint) ... ok
+test_counterweight_pointer_and_wedge (test_generator.DialTests.test_counterweight_pointer_and_wedge)
+Counterweight style: the thin pointer (outer ring) is at the true value and the ... ok
 test_needle_points_at_the_true_value (test_generator.DialTests.test_needle_points_at_the_true_value)
 The rendered needle must point where value_to_angle says, for both needle colours. ... ok
 test_random_value_is_on_the_grid (test_generator.DialTests.test_random_value_is_on_the_grid) ... ok
 test_render_is_deterministic_for_same_seed (test_generator.DialTests.test_render_is_deterministic_for_same_seed) ... ok
+test_unknown_needle_style_raises (test_generator.DialTests.test_unknown_needle_style_raises) ... ok
 test_value_outside_scale_is_rejected (test_generator.DialTests.test_value_outside_scale_is_rejected) ... ok
 test_build_model_uses_ollama_section (test_ollama.OllamaConnectionTests.test_build_model_uses_ollama_section) ... ok
 test_connection_refused_is_setup_error (test_ollama.OllamaConnectionTests.test_connection_refused_is_setup_error) ... ok
@@ -23,6 +29,10 @@ test_out_of_memory_is_setup_error (test_ollama.OllamaStubTests.test_out_of_memor
 test_request_format_and_reply (test_ollama.OllamaStubTests.test_request_format_and_reply) ... ok
 test_server_error_is_retryable (test_ollama.OllamaStubTests.test_server_error_is_retryable) ... ok
 test_truncated_reply_reports_stop_reason (test_ollama.OllamaStubTests.test_truncated_reply_reports_stop_reason) ... ok
+test_error_is_percent_of_span_not_of_max (test_real.PercentScoringTests.test_error_is_percent_of_span_not_of_max) ... ok
+test_group_stats (test_real.PercentScoringTests.test_group_stats) ... ok
+test_inverted_scale_is_rejected (test_real.RealLabelTests.test_inverted_scale_is_rejected) ... ok
+test_only_usable_rows_are_loaded_and_prompt_names_the_unit (test_real.RealLabelTests.test_only_usable_rows_are_loaded_and_prompt_names_the_unit) ... ok
 test_extracts_first_number (test_scoring.ParseTests.test_extracts_first_number) ... ok
 test_no_number_gives_none (test_scoring.ParseTests.test_no_number_gives_none) ... ok
 test_caches_successful_replies_between_runs (test_scoring.PredictAllTests.test_caches_successful_replies_between_runs) ... ok
@@ -37,6 +47,6 @@ test_missing_credentials_stops_the_run (test_scoring.StopReasonAndCredentialsTes
 test_refusal_is_recorded_as_error (test_scoring.StopReasonAndCredentialsTests.test_refusal_is_recorded_as_error) ... ok
 
 ----------------------------------------------------------------------
-Ran 34 tests in 0.955s
+Ran 43 tests in 6.317s
 
 OK

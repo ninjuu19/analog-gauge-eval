@@ -2,9 +2,29 @@
 
 Tests whether vision models can read the needle on round analog meter dials, and reports where they fail.
 
-The pipeline has three parts:
+It runs on two datasets:
 
-1. **Generate** synthetic dials with a known needle value, plus condition variants (glare, blur, in-plane rotation, perspective tilt, low light, low contrast).
+- **Synthetic dials** with an exact, known value, each rendered under eight conditions so one cause of failure can be tested at a time.
+- **Real photos** of pressure gauges from Wikimedia Commons (40 usable, labelled one by one; not yet human-verified), to check whether the synthetic findings hold on real hardware.
+
+## Results so far
+
+Qwen2.5-VL 7B through Ollama:
+
+| Prompt | Synthetic (±2 units) | Synthetic, counterweight needle | Real photos (±2% of span) | Real photos (±5%) |
+|---|---|---|---|---|
+| `baseline` | 65.8% | 50.0% | 12.5% | 20.0% |
+| `pointer_hint` | 47.1% | 33.3% | 12.5% | 22.5% |
+
+- Every baseline answer is a multiple of 5: the model doesn't count minor ticks.
+- On real gauges it often reads the counterweight end of the needle; 22 of 23 gauges at 0 were misread.
+- Explaining the counterweight and asking it to count ticks did not help, and on synthetic dials it made readings worse.
+
+Details: [TECHNICAL.md, section 10](TECHNICAL.md#10-findings) and `results/comparison.md`.
+
+The synthetic pipeline has three parts:
+
+1. **Generate** synthetic dials with a known needle value, plus condition variants (glare, blur, in-plane rotation, perspective tilt, low light, low contrast, and a counterweighted needle like real Bourdon gauges have).
 2. **Query** a vision model with each image and a fixed prompt. Retries on transient errors; every raw reply is logged.
 3. **Score** predictions against true values within a tolerance, and write a report.
 
@@ -65,7 +85,34 @@ Other options:
 - `--skip-generate`: reuse the existing images and labels.
 - `--fresh`: ignore cached replies and call the model again.
 
+- `--prompt-variant <name>`: which prompt from `evaluation.prompts` to send (`baseline` or `pointer_hint`).
+
 Replies that succeeded in an earlier run are reused, so an interrupted run can be resumed. Failed replies are retried.
+
+## Real photos
+
+```powershell
+python fetch_real_photos.py
+```
+
+Downloads every photo in the Wikimedia Commons categories *Pressure gauges* and *Manometers* (about 220 files, 960 px wide, roughly 40 MB) to `data/real/images/`, and writes `data/real/manifest.csv` with the title, source page, licence and author of each one. The photos stay under their own licences and are not committed; this script fetches the same set again.
+
+`data/real/labels.csv` marks each photo usable or not, with a reason, and for the 40 usable ones gives the true reading, the scale range and unit, and tags (`counterweight_needle`, `dual_scale`, `glare`, ...). See [TECHNICAL.md](TECHNICAL.md#real-photo-labels) for how they were labelled.
+
+```powershell
+python run_real.py --adapter ollama
+python run_real.py --adapter ollama --prompt-variant pointer_hint
+```
+
+Real gauges have different ranges, so the error is scored as a percentage of each gauge's span. A reading within ±2% of span counts as correct (`--tolerance-pct`); ±5% is also reported.
+
+## Compare runs
+
+```powershell
+python compare.py
+```
+
+Writes `results/comparison.md`: one row per model and prompt variant, with synthetic accuracy per condition next to real-photo accuracy per tag.
 
 ## Outputs
 
@@ -74,10 +121,13 @@ Replies that succeeded in an earlier run are reused, so an interrupted run can b
 | `data/images/` | Generated dial images |
 | `data/labels/labels.csv` | True value and condition for each image |
 | `data/previews/contact_sheet.png` | Visual check of the generated set |
-| `results/report.md` | Overall accuracy, accuracy per condition, worst failures |
-| `results/report.csv` | Same summary as a table |
-| `results/predictions.csv` | One row per image: prediction, error, correct or not |
-| `results/raw/<model>.jsonl` | Raw model replies, one JSON object per image |
+| `results/synthetic/<model>__<variant>/report.md` | Overall accuracy, accuracy per condition, worst failures |
+| `results/synthetic/<model>__<variant>/report.csv` | Same summary as a table |
+| `results/synthetic/<model>__<variant>/predictions.csv` | One row per image: prediction, error, correct or not |
+| `results/synthetic/<model>__<variant>/raw.jsonl` | Raw model replies, one JSON object per image |
+| `data/real/manifest.csv`, `data/real/labels.csv` | Source and licence of each real photo; hand labels |
+| `results/real/<model>__<variant>/` | `report.md`, `predictions.csv`, `summary.json`, `raw.jsonl` for the real photos |
+| `results/comparison.md` | All runs side by side |
 
 ## Configuration
 
@@ -85,14 +135,14 @@ All settings are in `config.json`:
 
 - `dataset.num_base_dials`: how many base dials to generate. Each base dial produces one image per condition.
 - `evaluation.tolerance`: a reading counts as correct if it is within this many units of the true value.
-- `evaluation.prompt`: the question sent with each image.
+- `evaluation.prompts`: the prompt variants; `evaluation.prompt_variant` picks the default. `baseline` asks for the number only; `pointer_hint` also says the pointer is the long thin end, not the counterweight, and to count minor ticks.
 - `evaluation.max_retries` and `evaluation.retry_backoff_s`: retry policy for transient errors.
 - `evaluation.worst_k`: how many failures to list in the report.
 - `evaluation.adapter`: default adapter (`mock`, `ollama` or `anthropic`).
 - `evaluation.ollama` and `evaluation.anthropic`: per-adapter settings (model id, host or key variable, timeouts). Keys are never stored here; `anthropic.api_key_env` only names the environment variable to read.
-- `conditions`: which condition variants to generate (`clean`, `glare`, `blur`, `rotation`, `perspective`, `low_light`, `low_contrast`).
+- `conditions`: which condition variants to generate (`clean`, `glare`, `blur`, `rotation`, `perspective`, `low_light`, `low_contrast`, `counterweight`).
 
-The default set is 30 base dials x 7 conditions = 210 images.
+The default set is 30 base dials x 8 conditions = 240 images.
 
 ## Adding a model
 
@@ -138,7 +188,7 @@ Run the unit tests only:
 python -m unittest discover -s tests -v
 ```
 
-Run the full validation (unit tests plus a mutation check that plants 16 deliberate bugs and confirms the tests catch each one):
+Run the full validation (unit tests plus a mutation check that plants 20 deliberate bugs and confirms the tests catch each one):
 
 ```powershell
 python validate.py
@@ -153,6 +203,7 @@ The tests cover:
 - the dataset writer;
 - reply parsing and retries;
 - the Ollama adapter against a local stub server (request format, truncated replies, missing model, server errors, Ollama not running);
-- tolerance scoring, caching and the report.
+- tolerance scoring, caching and the report;
+- the counterweight needle (pointer at the label, wedge opposite), real-photo label loading and percent-of-span scoring, and the comparison table.
 
 See [TECHNICAL.md](TECHNICAL.md) for design decisions, assumptions, model choices and limitations.

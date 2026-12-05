@@ -4,6 +4,10 @@ Usage:
     python run_pipeline.py                          # config.json, adapter from config
     python run_pipeline.py --adapter anthropic      # needs ANTHROPIC_API_KEY set
     python run_pipeline.py --skip-generate --fresh  # reuse images, ignore cached replies
+    python run_pipeline.py --adapter ollama --prompt-variant pointer_hint
+
+Each run (model x prompt variant) writes to its own folder, results/synthetic/<model>__<variant>/,
+so runs can be compared with `python compare.py`.
 """
 
 from __future__ import annotations
@@ -31,6 +35,7 @@ def main() -> None:
     parser.add_argument("--model", help="override the model id of the chosen adapter")
     parser.add_argument("--skip-generate", action="store_true", help="reuse existing images and labels")
     parser.add_argument("--fresh", action="store_true", help="ignore cached replies and call the model again")
+    parser.add_argument("--prompt-variant", help="name of a prompt in evaluation.prompts (default: evaluation.prompt_variant)")
     args = parser.parse_args()
 
     cfg = json.loads(args.config.read_text(encoding="utf-8"))
@@ -40,6 +45,9 @@ def main() -> None:
     if args.model:
         ev[ev["adapter"]] = {**ev.get(ev["adapter"], {}), "model": args.model}
     ds = cfg["dataset"]
+    variant = args.prompt_variant or ev.get("prompt_variant", "baseline")
+    if variant not in ev["prompts"]:
+        sys.exit(f"Unknown prompt variant {variant!r}; choose from {sorted(ev['prompts'])}")
 
     if not args.skip_generate:
         generate_dataset(cfg, ROOT)
@@ -50,8 +58,8 @@ def main() -> None:
         model = build_model(ev)
     except SetupError as exc:
         sys.exit(f"Stopped: {exc}")
-    results_dir = ROOT / ev["results_dir"]
-    raw_path = results_dir / "raw" / f"{safe_name(model.name)}.jsonl"
+    results_dir = ROOT / ev["results_dir"] / "synthetic" / f"{safe_name(model.name)}__{variant}"
+    raw_path = results_dir / "raw.jsonl"
 
     try:
         preds = predict_all(
@@ -59,7 +67,7 @@ def main() -> None:
             labels,
             ROOT / ds["images_dir"],
             raw_path,
-            ev["prompt"],
+            ev["prompts"][variant],
             max_retries=int(ev["max_retries"]),
             backoff_s=float(ev["retry_backoff_s"]),
             fresh=args.fresh,
@@ -74,6 +82,7 @@ def main() -> None:
     meta = {
         "model": model.name,
         "adapter": ev["adapter"],
+        "prompt_variant": variant,
         "dataset_images": len(labels),
         "seed": cfg["seed"],
         "run_at": datetime.now().astimezone().isoformat(timespec="seconds"),
