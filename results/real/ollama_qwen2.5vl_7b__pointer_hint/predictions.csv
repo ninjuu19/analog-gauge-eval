@@ -7,7 +7,7 @@ real_09d84890d6.jpg,pressure,bar,0.0,6.0,1.25,5.2,65.83,False,counterweight_need
 real_149f01403d.jpg,pressure,kg/cm2,0.0,25.0,0.0,18.0,72.00,False,counterweight_needle;vintage,18,
 real_192bae9cf0.jpg,pressure,psi,0.0,300.0,150.0,150.0,0.00,True,vintage,150,
 real_1aa40691ca.jpg,pressure,psi,0.0,300.0,50.0,150.0,33.33,False,counterweight_needle,150,
-real_1d4247c088.jpg,pressure,psi,0.0,30.0,10.0,1.5,28.33,False,counterweight_needle;dual_scale,1.5,
+real_1d4247c088.jpg,pressure,psi,0.0,30.0,9.0,1.5,25.00,False,counterweight_needle;dual_scale,1.5,
 real_229a9b60a6.jpg,pressure,bar,0.0,10.0,0.0,6.0,60.00,False,counterweight_needle;second_pointer,6,
 real_2cdee87071.jpg,pressure,MPa,0.0,60.0,0.0,180.0,300.00,False,counterweight_needle;dual_scale,180,
 real_2d1ec1c960.jpg,pressure,bar,0.0,11.0,8.4,5.0,30.91,False,counterweight_needle,5,
