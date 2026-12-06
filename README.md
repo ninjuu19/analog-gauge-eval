@@ -5,7 +5,7 @@ Tests whether vision models can read the needle on round analog meter dials, and
 It runs on two datasets:
 
 - **Synthetic dials** with an exact, known value, each rendered under eight conditions so one cause of failure can be tested at a time.
-- **Real photos** of pressure gauges from Wikimedia Commons (84 usable out of 363, labelled one by one; 40 checked by a person so far), to check whether the synthetic findings hold on real hardware.
+- **Real photos** of pressure gauges from Wikimedia Commons (84 usable out of 363, labelled one by one, every label checked by a person), to check whether the synthetic findings hold on real hardware.
 
 ## Results so far
 
