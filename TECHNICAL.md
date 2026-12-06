@@ -114,11 +114,12 @@ The SDK's own retries are turned off, so the attempt count in the logs is exact.
 
 ## 5. Model choices
 
-- **Evaluated model: Claude Opus 5.5 (`claude-opus-5-5`)**, Anthropic's default current model, run at effort `high`. Thinking is always on for this model and counts against `max_tokens`, so `max_tokens` is 16000 even though the answer is a single number.
-- **No refusal fallback.** The Claude API can re-run a refused request on another model. That is deliberately disabled here: in an evaluation, an answer silently produced by a different model would be scored as the evaluated model's answer. A refusal is recorded as an error for that image instead.
-- **Local open model: Qwen2.5-VL 7B through Ollama (`qwen2.5vl:7b`)**, temperature 0. Chosen because it is free, runs on a laptop, and is one of the stronger open vision-language models for reading text and fine detail in images. It gives a reproducible baseline that anyone can rerun without an account; `--model` swaps in any other Ollama vision model.
-- **Second open model: Gemma 3 4B (`gemma3:4b`)**, from a different developer (Google) and architecture, small enough to run fully on the GPU. Chosen to check whether Qwen's failures are shared or model-specific.
-- An Ollama reply cut off by the length limit (`done_reason: "length"`) is recorded as an error, like a Claude refusal, rather than scored.
+All reported results come from two local open models, Qwen2.5-VL 7B and Gemma 3 4B. The hosted-model adapters below are included for larger-model runs but were not used for any reported result.
+
+- **Evaluated model 1: Qwen2.5-VL 7B through Ollama (`qwen2.5vl:7b`)**, temperature 0. Chosen because it is free, runs on a laptop, and is one of the stronger open vision-language models for reading text and fine detail in images. It gives a reproducible baseline that anyone can rerun without an account; `--model` swaps in any other Ollama vision model.
+- **Evaluated model 2: Gemma 3 4B (`gemma3:4b`)**, from a different developer (Google) and architecture, small enough to run fully on the GPU. Chosen to check whether Qwen's failures are shared or model-specific.
+- An Ollama reply cut off by the length limit (`done_reason: "length"`) is recorded as an error rather than scored.
+- **Hosted adapters (not used for reported results):** Gemini through its OpenAI-compatible API, and Claude through the Anthropic SDK (default `claude-opus-5-5` at effort `high`; thinking counts against `max_tokens`, hence 16000). The Claude API can re-run a refused request on another model; that fallback is deliberately disabled, because an answer silently produced by a different model would be scored as the evaluated model's answer. A refusal is recorded as an error instead.
 
 ## 6. Assumptions
 
