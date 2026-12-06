@@ -14,6 +14,28 @@ const A = (f) => path.join(__dirname, "assets", f);
 const TEAM_NAME = process.env.TEAM_NAME || "[Team name]";
 const TEAM_LEAD = process.env.TEAM_LEAD || "[Team leader name]";
 const REPO = "github.com/ninjuu19/analog-gauge-eval";
+const VIDEO = process.env.VIDEO_URL || "";  // demo video link, shown on slides 14 and 15 when set
+const TOTAL = 15;
+
+// Speaker notes: a short script per slide (about 30 to 45 seconds each)
+const NOTES = [
+  "We took Track 2: can a vision model read an analog pressure gauge, and where does it fail? Short answer: today's open models mostly can't, and we found one specific, repeatable reason why.",
+  "Analog gauges are everywhere in plants, labs and ships, and vision models are being pitched to read them from a camera. Nobody measures whether they actually can. We built that measurement. The best open model scores 67% on clean synthetic dials but only 13% on real photos, and it read just 4 of 48 gauges sitting at zero correctly.",
+  "Existing benchmarks test charts, documents and scenes, not instruments. Our approach pairs synthetic dials, where the exact answer is known and we change one thing at a time, with real photos that confirm the failure exists in the field. The result is a specific failure, not just a low score.",
+  "This is the key finding. Real Bourdon gauges have a counterweight on the back of the needle. The models read that end. On the left, the gauge rests on zero and the models answer 0.5 and 1.5. On the right, the true reading is 9 psi and every model answers 1.5, from the wrong scale. Our synthetic test reproduces it: same dial, same value, add a counterweight and accuracy falls from 67% to 38%.",
+  "Six parts make this a usable tool, not a one-off script: a seeded dial generator, a hand-checked real-photo set, pluggable adapters for local and hosted models, robust querying with logged replies and resume, scoring with confidence intervals, and validation built in.",
+  "Two test sets go through one pipeline. Synthetic dials are generated with exact values; real photos come from Wikimedia Commons with hand labels. Both are queried with the same prompt, scored within a tolerance, and reported per condition. compare.py joins all runs into one table.",
+  "Here is what a run actually produces. A clean synthetic dial and the same dial with a counterweight, then the two real photos with what the models said. Below is the real terminal output: 59% overall on synthetic, 13% on real photos, and the validation script catching all 23 planted bugs.",
+  "The code is four layers: run scripts, evaluation, model adapters and data. Each can be swapped. Adding a model is one adapter class; adding a condition is one function. Everything is seeded from config.json, and Docker gives the same results on Linux.",
+  "Across both models the pattern holds: clean synthetic is best, the counterweight costs a lot, and real photos are worst. Two more findings: zero-resting gauges are almost never read as zero, and every one of Qwen's 800 answers is a multiple of 5, so it ignores the minor ticks.",
+  "Which conditions hurt? Glare, tilt, rotation and lighting barely matter. Blur and the counterweight do. We also tried the obvious fix, a prompt explaining the counterweight and asking the model to count ticks. It made things worse, from 59% to 39%, and the confidence intervals don't overlap. Prompting is not the fix.",
+  "We are clear about the limits. 84 real photos give intervals about 7 points wide, we tested two small open models, and labels come from one annotator. For the finals we will run large hosted models with the adapter already built, add more gauge types, and test a fix that finds the needle tip before reading.",
+  "Everything is free and open: Python, Pillow and NumPy, Ollama for local models, Docker, and the Wikimedia Commons API. We declare that Claude Code was used as a coding agent to build it.",
+  "The whole benchmark runs for zero cost on a laptop GPU, about 1.5 to 2 hours per model for 800 images. No paid API is needed. Hosted models are optional and cached replies make reruns free.",
+  "All five required deliverables are in the public repository: runnable code with Docker, sample outputs including every raw reply, validation evidence, the technical explanation and the walkthrough video.",
+  "Thank you. Everything shown is in the public repository: the code, every raw model reply, the reports and the validation evidence. The numbers on these slides are generated from those files, so you can check any of them. Happy to take questions.",
+];
+
 
 // ---- palettes (pick with THEME=red|graphite|coral) ----
 const THEMES = {
@@ -68,10 +90,14 @@ async function main() {
   const OK = await icon(Fa.FaCheckCircle, GREEN);
 
   // ---------- helpers ----------
+  let num = 1;  // slide 1 is the template cover
   function slide(eyebrow, headline) {
     const s = pres.addSlide();
+    num += 1;
+    s.addNotes(NOTES[num - 1]);
+    s.addText(`${String(num).padStart(2, "0")} / ${TOTAL}`, { x: 8.3, y: 0.76, w: 1.2, h: 0.22, fontFace: BODY, fontSize: 9, color: SUB, align: "right", charSpacing: 1, margin: 0, isTextBox: true });
     s.background = { path: A(TH.bg) };
-    s.addText(eyebrow.toUpperCase(), { x: 0.5, y: 0.76, w: 9, h: 0.22, fontFace: BODY, fontSize: 9.5, bold: true, color: ACC, charSpacing: 3, margin: 0, isTextBox: true });
+    s.addText(eyebrow.toUpperCase(), { x: 0.5, y: 0.76, w: 7.6, h: 0.22, fontFace: BODY, fontSize: 9.5, bold: true, color: ACC, charSpacing: 3, margin: 0, isTextBox: true });
     s.addText(headline, { x: 0.5, y: 1.0, w: 9, h: 0.48, fontFace: HEAD, fontSize: 23, bold: false, color: TEXT, margin: 0, valign: "top", isTextBox: true });
     return s;
   }
@@ -91,7 +117,7 @@ async function main() {
   const chartBase = {
     showValue: true, dataLabelColor: TEXT, dataLabelFormatCode: '0"%"', valAxisMaxVal: 100, valAxisMinVal: 0,
     catAxisLabelColor: SUB, valAxisLabelColor: SUB, catGridLine: { style: "none" },
-    showLegend: true, legendPos: "b", legendFontSize: 10, legendColor: SUB,
+    showLegend: true, legendPos: "b", legendFontSize: 11, legendColor: SUB,
     valAxisLabelFontFace: "+mn-lt", catAxisLabelFontFace: "+mn-lt", legendFontFace: "+mn-lt", dataLabelFontFace: "+mn-lt",
     catAxisLineColor: CARD_LINE, valAxisLineShow: false,
   };
@@ -100,6 +126,7 @@ async function main() {
   {
     const s = pres.addSlide();
     s.background = { path: A("bg_01.png") };
+    s.addNotes(NOTES[0]);
     const rows = [
       ["Team Name :", TEAM_NAME],
       ["Team Leader Name :", TEAM_LEAD],
@@ -134,7 +161,7 @@ async function main() {
       const y = 1.7 + i * 1.2;
       card(s, 6.1, y, 3.4, 1.06, hot);
       T(s, big, { x: 6.3, y: y + 0.04, w: 3.0, h: 0.58, fontFace: LIGHT, fontSize: 32, color: hot ? ACC : TEXT });
-      T(s, small, { x: 6.3, y: y + 0.6, w: 3.05, h: 0.42, fontSize: 9.5, color: SUB, valign: "top" });
+      T(s, small, { x: 6.3, y: y + 0.6, w: 3.05, h: 0.42, fontSize: 10.5, color: SUB, valign: "top" });
     });
   }
 
@@ -152,7 +179,7 @@ async function main() {
       badge(s, k, x + 0.22, 1.9, 0.5, hot);
       T(s, h, { x: x + 0.22, y: 2.52, w: 2.45, h: 0.56, fontSize: 14, bold: true, color: hot ? ACC : TEXT, valign: "top" });
       T(s, pts.map((t, j) => ({ text: t, options: { bullet: { indent: 12 }, breakLine: j < pts.length - 1 } })),
-        { x: x + 0.22, y: 3.12, w: 2.45, h: 2.05, fontSize: 11.5, color: SUB, valign: "top", paraSpaceAfter: 9 });
+        { x: x + 0.22, y: 3.12, w: 2.45, h: 2.05, fontSize: 12, color: SUB, valign: "top", paraSpaceAfter: 10 });
     });
   }
 
@@ -174,7 +201,7 @@ async function main() {
       const y = 1.7 + i * 1.6;
       card(s, 5.75, y, 3.75, 1.42, hot);
       T(s, b, { x: 5.95, y: y + 0.08, w: 3.4, h: 0.64, fontFace: LIGHT, fontSize: 34, color: hot ? ACC : TEXT });
-      T(s, t, { x: 5.95, y: y + 0.76, w: 3.4, h: 0.6, fontSize: 10, color: SUB, valign: "top" });
+      T(s, t, { x: 5.95, y: y + 0.76, w: 3.4, h: 0.6, fontSize: 11, color: SUB, valign: "top" });
     });
   }
 
@@ -210,7 +237,7 @@ async function main() {
       card(s, x, y, w, 1.28, hot);
       T(s, `0${i + 1}`, { x: x + 0.15, y: y + 0.1, w: 0.5, h: 0.2, fontSize: 9, bold: true, color: ACC, charSpacing: 2 });
       T(s, h, { x, y: y + 0.28, w, h: 0.34, align: "center", fontSize: 15, bold: true, color: hot ? ACC : TEXT });
-      T(s, t, { x: x + 0.1, y: y + 0.66, w: w - 0.2, h: 0.56, align: "center", fontSize: 10, color: SUB, valign: "top" });
+      T(s, t, { x: x + 0.1, y: y + 0.66, w: w - 0.2, h: 0.56, align: "center", fontSize: 10.5, color: SUB, valign: "top" });
       if (i < 3) arrow(x + w + 0.09, y + 0.49);
     });
     const y2 = 3.72;
@@ -218,7 +245,7 @@ async function main() {
       const x = 0.5 + i * (w + gap);
       card(s, x, y2, w, 1.2);
       T(s, h, { x, y: y2 + 0.16, w, h: 0.34, align: "center", fontSize: 14, bold: true });
-      T(s, t, { x: x + 0.1, y: y2 + 0.54, w: w - 0.2, h: 0.58, align: "center", fontSize: 10, color: SUB, valign: "top" });
+      T(s, t, { x: x + 0.1, y: y2 + 0.54, w: w - 0.2, h: 0.58, align: "center", fontSize: 10.5, color: SUB, valign: "top" });
     });
     arrow(0.5 + w + 0.09, y2 + 0.45);
     arrow(0.5 + (w + gap) + w / 2 - 0.16, 3.17, pres.shapes.UP_ARROW);
@@ -290,18 +317,18 @@ async function main() {
       { name: "Real photos (±2%)", labels, values: models.map((m) => +m.real.acc2.toFixed(1)) },
     ], {
       ...chartBase, x: 0.4, y: 1.6, w: 5.9, h: 3.72, barDir: "col", barGapWidthPct: 60, chartColors: [SEC, TER, ACC],
-      dataLabelPosition: "outEnd", dataLabelFontSize: 10, valAxisLabelFormatCode: '0"%"', valAxisLabelFontSize: 9, catAxisLabelFontSize: 11,
+      dataLabelPosition: "outEnd", dataLabelFontSize: 11, valAxisLabelFormatCode: '0"%"', valAxisLabelFontSize: 9, catAxisLabelFontSize: 11,
       valGridLine: { color: TH.grid, size: 0.5 },
     });
     [
-      ["Counterweight needle", `Same dial, same reading, only the needle shape changes: Qwen falls from ${pct(qb.syn.clean)} to ${pct(qb.syn.counterweight)}.`, true],
-      ["Gauges at rest", `${qb.real.zeros} of 84 real gauges read 0. Qwen got ${qb.real.zero_ok}, Gemma ${gb.real.zero_ok}: both read the counterweight end.`, false],
+      ["Counterweight needle", `Same dial and reading, only the needle shape changes: Qwen falls from ${pct(qb.syn.clean)} to ${pct(qb.syn.counterweight)}.`, true],
+      ["Gauges at rest", `${qb.real.zeros} of 84 real gauges read 0. Qwen got ${qb.real.zero_ok}, Gemma ${gb.real.zero_ok}: both read the counterweight.`, false],
       ["Rounding", "All 800 of Qwen's synthetic answers are multiples of 5: it skips the minor ticks.", false],
     ].forEach(([h, t, hot], i) => {
       const y = 1.7 + i * 1.2;
       card(s, 6.55, y, 2.95, 1.06, hot);
       T(s, h, { x: 6.72, y: y + 0.09, w: 2.65, h: 0.3, fontSize: 12.5, bold: true, color: hot ? ACC : TEXT });
-      T(s, t, { x: 6.72, y: y + 0.41, w: 2.65, h: 0.62, fontSize: 9.5, color: SUB, valign: "top" });
+      T(s, t, { x: 6.72, y: y + 0.38, w: 2.65, h: 0.66, fontSize: 10.5, color: SUB, valign: "top" });
     });
   }
 
@@ -315,18 +342,18 @@ async function main() {
       { name: "Same model, pointer_hint prompt", labels: nice, values: conds.map((c) => qh.syn[c]) },
     ], {
       ...chartBase, x: 0.4, y: 1.6, w: 6.1, h: 3.72, barDir: "bar", barGapWidthPct: 45, chartColors: [SEC, ACC],
-      catAxisOrientation: "maxMin", valAxisHidden: true, dataLabelPosition: "outEnd", dataLabelFontSize: 9, catAxisLabelFontSize: 10,
+      catAxisOrientation: "maxMin", valAxisHidden: true, dataLabelPosition: "outEnd", dataLabelFontSize: 10, catAxisLabelFontSize: 11,
       valGridLine: { style: "none" },
     });
     [
       ["Harmless", "Glare, tilt, rotation, low light and low contrast barely move accuracy.", false],
       ["Harmful", `Blur (${pct(qb.syn.blur)}) and above all the counterweight needle (${pct(qb.syn.counterweight)}).`, false],
-      ["A prompt is not a fix", `Explaining the counterweight and asking to count ticks cut accuracy from ${pct(qb.syn.all)} to ${pct(qh.syn.all)}; the 95% ranges do not overlap.`, true],
+      ["A prompt is not a fix", `Explaining the counterweight cut accuracy from ${pct(qb.syn.all)} to ${pct(qh.syn.all)}. The 95% ranges do not overlap.`, true],
     ].forEach(([h, t, hot], i) => {
       const y = 1.7 + i * 1.2;
       card(s, 6.75, y, 2.75, 1.06, hot);
       T(s, h, { x: 6.92, y: y + 0.09, w: 2.45, h: 0.3, fontSize: 12.5, bold: true, color: hot ? ACC : TEXT });
-      T(s, t, { x: 6.92, y: y + 0.41, w: 2.45, h: 0.62, fontSize: 9.5, color: SUB, valign: "top" });
+      T(s, t, { x: 6.92, y: y + 0.38, w: 2.45, h: 0.66, fontSize: 10.5, color: SUB, valign: "top" });
     });
   }
 
@@ -360,7 +387,7 @@ async function main() {
       card(s, x, y, 4.4, 0.78, hot);
       badge(s, k, x + 0.17, y + 0.14, 0.5, hot);
       T(s, h, { x: x + 0.85, y: y + 0.09, w: 3.45, h: 0.32, fontSize: 13, bold: true, color: hot ? ACC : TEXT });
-      T(s, t, { x: x + 0.85, y: y + 0.41, w: 3.45, h: 0.3, fontSize: 10, color: SUB });
+      T(s, t, { x: x + 0.85, y: y + 0.4, w: 3.45, h: 0.3, fontSize: 10.5, color: SUB });
     });
   }
 
@@ -391,7 +418,7 @@ async function main() {
       ["Sample outputs", "results/: per-run reports, every raw model reply, comparison.md across models and prompts"],
       ["Validation evidence", "55 unit tests; 23 planted bugs all caught (Windows and Docker); fresh-clone test; manual fixes documented"],
       ["Technical explanation", "TECHNICAL.md: design decisions, assumptions, reused components, model choices, limitations, findings"],
-      ["Walkthrough demo", "Video of the pipeline end to end: generate, query, score, compare, validate"],
+      ["Walkthrough demo", VIDEO ? `Pipeline end to end (generate, query, score, compare, validate):  ${VIDEO}` : "Video of the pipeline end to end: generate, query, score, compare, validate"],
     ];
     const head = (t) => ({ text: t, options: { bold: true, color: TH.theadText, fill: { color: TH.thead }, fontSize: 10.5, charSpacing: 1 } });
     const rowH = 0.6, tY = 1.7;
@@ -403,7 +430,14 @@ async function main() {
   }
 
   // 15. Thank you
-  pres.addSlide().background = { path: A("bg_11.png") };
+  {
+    const s = pres.addSlide();
+    s.background = { path: A("bg_11.png") };
+    const links = [{ text: "Code, results and reports:  ", options: { color: "B8C4D6" } }, { text: REPO, options: { color: "FFFFFF", bold: true, breakLine: !!VIDEO } }];
+    if (VIDEO) links.push({ text: "Walkthrough video:  ", options: { color: "B8C4D6" } }, { text: VIDEO, options: { color: "FFFFFF", bold: true } });
+    T(s, links, { x: 1.12, y: 4.98, w: 6.0, h: 0.5, fontSize: 11, valign: "top", paraSpaceAfter: 3 });
+    s.addNotes(NOTES[14]);
+  }
 
   const out = path.join(__dirname, OUTFILE);
   await pres.writeFile({ fileName: out });
