@@ -26,7 +26,7 @@ const NOTES = [
   "This is the key finding. Real Bourdon gauges have a counterweight on the back of the needle. The models read that end. On the left, the gauge rests on zero and the models answer 0.5 and 1.5. On the right, the true reading is 9 psi and every model answers 1.5, from the wrong scale. Our synthetic test reproduces it: same dial, same value, add a counterweight and accuracy falls from 67% to 38%.",
   "Six parts make this a usable tool, not a one-off script: a seeded dial generator, a hand-checked real-photo set, pluggable adapters for local and hosted models, robust querying with logged replies and resume, scoring with confidence intervals, and validation built in.",
   "Two test sets go through one pipeline. Synthetic dials are generated with exact values; real photos come from Wikimedia Commons with hand labels. Both are queried with the same prompt, scored within a tolerance, and reported per condition. compare.py joins all runs into one table.",
-  "Here is what a run actually produces. A clean synthetic dial and the same dial with a counterweight, then the two real photos with what the models said. Below is the real terminal output: 59% overall on synthetic, 13% on real photos, and the validation script catching all 23 planted bugs.",
+  "Here is what a run actually produces. A clean synthetic dial and the same dial with a counterweight, then the two real photos with what the models said. Below is the real terminal output: 59% overall on synthetic, 13% on real photos, and the validation script catching all 26 planted bugs.",
   "The code is four layers: run scripts, evaluation, model adapters and data. Each can be swapped. Adding a model is one adapter class; adding a condition is one function. Everything is seeded from config.json, and Docker gives the same results on Linux.",
   "Across both models the pattern holds: clean synthetic is best, the counterweight costs a lot, and real photos are worst. Two more findings: zero-resting gauges are almost never read as zero, and every one of Qwen's 800 answers is a multiple of 5, so it ignores the minor ticks.",
   "Which conditions hurt? Glare, tilt, rotation and lighting barely matter. Blur and the counterweight do. We also tried the obvious fix, a prompt explaining the counterweight and asking the model to count ticks. It made things worse, from 59% to 39%, and the confidence intervals don't overlap. Prompting is not the fix.",
@@ -173,7 +173,7 @@ async function main() {
     const cols = [
       ["bullseye", "How is it different?", ["Benchmarks test charts, documents and scenes, not instruments", "Synthetic dials give exact answers, one change at a time", "Real photos check the result holds in the field"]],
       ["flask", "How does it solve the problem?", ["Same dial, same reading, one condition changed", "Accuracy per condition isolates the cause", "84 real gauges confirm the failure is real"]],
-      ["star", "USP", ["Found a specific, repeatable failure in current models", "A synthetic test reproduces it in minutes", "Pipeline proven by 23 planted-bug checks"]],
+      ["star", "USP", ["Found a specific, repeatable failure in current models", "A synthetic test reproduces it in minutes", "Pipeline proven by 26 planted-bug checks"]],
     ];
     cols.forEach(([k, h, pts], i) => {
       const x = 0.5 + i * 3.05, hot = i === 2;
@@ -216,7 +216,7 @@ async function main() {
       ["plug", "Pluggable model adapters", "Ollama (local), Gemini, Claude and a mock. Keys only from environment variables."],
       ["redo", "Robust querying", "Retries, rate-limit waits, every raw reply logged, cached resume after any stop."],
       ["chart", "Scoring and reports", "Accuracy within tolerance, per-condition tables, worst failures, 95% intervals."],
-      ["shield", "Validation built in", "55 unit tests and 23 planted bugs, all caught, on Windows and in Docker."],
+      ["shield", "Validation built in", "65 unit tests and 26 planted bugs, all caught; runs on Windows and in Docker."],
     ].forEach(([k, h, t], i) => {
       const c = i % 2, r = Math.floor(i / 2), hot = i === 5;
       const x = 0.5 + c * 4.6, y = 1.7 + r * 1.2;
@@ -279,7 +279,7 @@ async function main() {
     T(s, [L("> python run_pipeline.py --adapter ollama", "8FBCE8"), L(`Overall accuracy (+/-2): ${pct(qb.syn.all, 1)} (472/800)`, "F4F7FB"),
       L("> python run_real.py --adapter ollama", "8FBCE8"), L(`Real photos: ${pct(qb.real.acc2, 1)} within ±2% of scale (11/84)`, "F4F7FB", true)],
       { x: 0.7, y: 4.4, w: 4.5, h: 0.86, fontFace: "Consolas", fontSize: 10, valign: "middle" });
-    T(s, [L("> python compare.py", "8FBCE8"), L("Wrote results/comparison.md", "F4F7FB"), L("> python validate.py", "8FBCE8"), L("Mutation score: 23/23", "F2B07A", true)],
+    T(s, [L("> python compare.py", "8FBCE8"), L("Wrote results/comparison.md", "F4F7FB"), L("> python validate.py", "8FBCE8"), L("Mutation score: 26/26", "F2B07A", true)],
       { x: 5.37, y: 4.4, w: 4.0, h: 0.86, fontFace: "Consolas", fontSize: 10, valign: "middle" });
   }
 
@@ -301,8 +301,8 @@ async function main() {
     badge(s, "shield", 7.55, 1.88, 0.5, true);
     T(s, [
       { text: "Quality", options: { bold: true, fontSize: 13.5, color: ACC, breakLine: true } },
-      { text: "55 unit tests", options: { breakLine: true } },
-      { text: "23 planted bugs, all caught", options: { breakLine: true } },
+      { text: "65 unit tests", options: { breakLine: true } },
+      { text: "26 planted bugs, all caught", options: { breakLine: true } },
       { text: "Docker: same results on Linux", options: { breakLine: true } },
       { text: "config.json: one seed for everything" },
     ], { x: 7.55, y: 2.5, w: 1.85, h: 2.2, fontSize: 10.5, color: SUB, valign: "top", paraSpaceAfter: 6 });
@@ -381,7 +381,7 @@ async function main() {
     [
       ["python", "Python 3.13", "whole pipeline, standard-library HTTP"], ["image", "Pillow + NumPy", "dial rendering and image conditions"],
       ["server", "Ollama", "local Qwen2.5-VL 7B and Gemma 3 4B"], ["cloud", "Hosted-model adapters", "Gemini (OpenAI-compatible) and Claude"],
-      ["vial", "unittest + mutation testing", "55 tests, 23 planted bugs"], ["docker", "Docker", "same build and results on Linux"],
+      ["vial", "unittest + mutation testing", "65 tests, 26 planted bugs"], ["docker", "Docker", "same build and results on Linux"],
       ["wiki", "Wikimedia Commons API", "real gauge photos with licences"], ["robot", "Claude Code", "coding agent used to build it (declared)"],
     ].forEach(([k, h, t], i) => {
       const c = i % 2, r = Math.floor(i / 2), hot = i === 7;
@@ -418,7 +418,7 @@ async function main() {
     const rows = [
       ["Runnable source code", `README + Docker image, one-command runs:  ${REPO}`],
       ["Sample outputs", "results/: per-run reports, every raw model reply, comparison.md across models and prompts"],
-      ["Validation evidence", "55 unit tests; 23 planted bugs all caught (Windows and Docker); fresh-clone test; manual fixes documented"],
+      ["Validation evidence", "65 unit tests incl. end-to-end; 26 planted bugs all caught; Windows and Docker; fresh-clone test; manual fixes documented"],
       ["Technical explanation", "TECHNICAL.md: design decisions, assumptions, reused components, model choices, limitations, findings"],
       ["Walkthrough demo", VIDEO ? `Pipeline end to end (generate, query, score, compare, validate):  ${VIDEO}` : "Video of the pipeline end to end: generate, query, score, compare, validate"],
     ];
