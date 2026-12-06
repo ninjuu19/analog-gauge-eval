@@ -1,4 +1,5 @@
 // Builds deck/analog_gauge_eval_deck.pptx on the Innodata template backgrounds.
+// Theme "Midnight Instrument": midnight panels with amber accents, like a backlit gauge.
 // Numbers come from deck/data.json (python deck/make_data.py).
 const fs = require("fs");
 const path = require("path");
@@ -14,10 +15,18 @@ const TEAM_NAME = process.env.TEAM_NAME || "[Team name]";
 const TEAM_LEAD = process.env.TEAM_LEAD || "[Team leader name]";
 const REPO = "github.com/ninjuu19/analog-gauge-eval";
 
-// Template palette: navy-to-orange gradient, near-black text.
-const NAVY = "0E3A63", BLUE = "1F6FB2", SKY = "8DB4D9", ORANGE = "E07B2E", INK = "202729", MUTED = "5B6470";
-const TINT = "EEF3F8", WARM = "FDF1E7", LINE = "D5DCE4", DARKCARD = "17324F", ICE = "C9D8E8";
-const FONT = "Calibri";
+// ---- palette ----
+const AMBER = "F2A54A";      // the needle: the one accent
+const AMBER_SOFT = "F7C98A";
+const ICE = "8FBCE8";        // secondary data colour
+const STEEL = "3B6E9E";      // tertiary
+const TEXT = "F4F7FB";       // headings and body
+const SUB = "A9BCD0";        // secondary text
+const CARD = "12243A", CARD_LINE = "22405F";
+const HOT = "2A2114", HOT_LINE = "8A5A24"; // amber-tinted panel
+const GREEN = "4FD1A5";
+const INK = "202729";        // only for the white title slide
+const HEAD = "Segoe UI", BODY = "Segoe UI", LIGHT = "Segoe UI Light";
 
 const get = (m, v) => D.find((r) => r.model === m && r.variant === v);
 const qb = get("Qwen2.5-VL 7B", "baseline"), qh = get("Qwen2.5-VL 7B", "pointer_hint");
@@ -34,40 +43,46 @@ async function main() {
   const pres = new pptxgen();
   pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in, same as the template
   pres.title = "Analog gauge reading: where vision models fail";
-  pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
+  pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
 
-  const ICONS = {};
-  for (const [k, comp] of Object.entries({
+  const names = {
     bullseye: Fa.FaBullseye, flask: Fa.FaFlask, star: Fa.FaStar, cogs: Fa.FaCogs, camera: Fa.FaCamera,
     plug: Fa.FaPlug, redo: Fa.FaRedoAlt, chart: Fa.FaChartBar, shield: Fa.FaShieldAlt, python: Fa.FaPython,
     image: Fa.FaImage, server: Fa.FaServer, cloud: Fa.FaCloud, vial: Fa.FaVial, docker: Fa.FaDocker,
-    wiki: Fa.FaWikipediaW, robot: Fa.FaRobot, industry: Fa.FaIndustry, mobile: Fa.FaMobileAlt, check: Fa.FaClipboardCheck,
-    ok: Fa.FaCheckCircle, flag: Fa.FaFlagCheckered, info: Fa.FaInfoCircle,
-  })) ICONS[k] = await icon(comp, "FFFFFF");
-  ICONS.okGreen = await icon(Fa.FaCheckCircle, "2E8B57");
+    wiki: Fa.FaWikipediaW, robot: Fa.FaRobot, mobile: Fa.FaMobileAlt, check: Fa.FaClipboardCheck,
+    flag: Fa.FaFlagCheckered, info: Fa.FaInfoCircle,
+  };
+  const IC = {}, ICD = {};
+  for (const [k, c] of Object.entries(names)) { IC[k] = await icon(c, AMBER); ICD[k] = await icon(c, "1A1206"); }
+  const OK = await icon(Fa.FaCheckCircle, GREEN);
 
   // ---------- helpers ----------
-  function header(s, eyebrow, headline, dark) {
-    s.addText(eyebrow.toUpperCase(), { x: 0.5, y: 0.74, w: 9, h: 0.24, fontSize: 10.5, bold: true, color: ORANGE, charSpacing: 2, margin: 0, isTextBox: true });
-    s.addText(headline, { x: 0.5, y: 0.98, w: 9, h: 0.5, fontSize: 22, bold: true, color: dark ? "FFFFFF" : INK, margin: 0, valign: "top", isTextBox: true });
-  }
-  function slide(eyebrow, headline, dark) {
+  function slide(eyebrow, headline) {
     const s = pres.addSlide();
-    s.background = { path: A(dark ? "bg_dark.png" : "bg_02.png") };
-    header(s, eyebrow, headline, dark);
+    s.background = { path: A("bg_dark.png") };
+    s.addText(eyebrow.toUpperCase(), { x: 0.5, y: 0.76, w: 9, h: 0.22, fontFace: BODY, fontSize: 9.5, bold: true, color: AMBER, charSpacing: 3, margin: 0, isTextBox: true });
+    s.addText(headline, { x: 0.5, y: 1.0, w: 9, h: 0.48, fontFace: HEAD, fontSize: 21, bold: true, color: TEXT, margin: 0, valign: "top", isTextBox: true });
     return s;
   }
-  function card(s, x, y, w, h, fill) {
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: fill || TINT }, line: { color: fill || TINT } });
+  function card(s, x, y, w, h, hot) {
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.06, fill: { color: hot ? HOT : CARD }, line: { color: hot ? HOT_LINE : CARD_LINE, width: 0.75 } });
   }
-  function badge(s, key, x, y, d, color) {
-    s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: color || NAVY }, line: { color: color || NAVY } });
-    const p = d * 0.25;
-    s.addImage({ data: ICONS[key], x: x + p, y: y + p, w: d - 2 * p, h: d - 2 * p });
+  // icon in a ring: amber outline, amber glyph; "solid" for highlighted items
+  function badge(s, key, x, y, d, solid) {
+    s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: solid ? AMBER : "0E1C2E" }, line: { color: AMBER, width: 1 } });
+    const p = d * 0.27;
+    s.addImage({ data: solid ? ICD[key] : IC[key], x: x + p, y: y + p, w: d - 2 * p, h: d - 2 * p });
   }
-  const chartText = { valAxisLabelFontFace: "+mn-lt", catAxisLabelFontFace: "+mn-lt", legendFontFace: "+mn-lt", dataLabelFontFace: "+mn-lt" };
+  const T = (s, text, o) => s.addText(text, { fontFace: BODY, margin: 0, isTextBox: true, color: TEXT, ...o });
+  const chartBase = {
+    showValue: true, dataLabelColor: TEXT, dataLabelFormatCode: '0"%"', valAxisMaxVal: 100, valAxisMinVal: 0,
+    catAxisLabelColor: SUB, valAxisLabelColor: SUB, catGridLine: { style: "none" },
+    showLegend: true, legendPos: "b", legendFontSize: 10, legendColor: SUB,
+    valAxisLabelFontFace: "+mn-lt", catAxisLabelFontFace: "+mn-lt", legendFontFace: "+mn-lt", dataLabelFontFace: "+mn-lt",
+    catAxisLineColor: CARD_LINE, valAxisLineShow: false,
+  };
 
-  // 1. Title
+  // 1. Title (template, white area)
   {
     const s = pres.addSlide();
     s.background = { path: A("bg_01.png") };
@@ -78,35 +93,34 @@ async function main() {
     ];
     rows.forEach(([k, v], i) => {
       const y = 3.2 + i * 0.5;
-      s.addText(k, { x: 0.35, y, w: 2.2, h: 0.4, fontSize: 16, bold: true, color: INK, margin: 0, valign: "top", isTextBox: true });
-      s.addText(v, { x: 2.55, y, w: 7.0, h: i === 2 ? 0.8 : 0.4, fontSize: 16, color: INK, margin: 0, valign: "top", isTextBox: true });
+      T(s, k, { x: 0.35, y, w: 2.2, h: 0.4, fontSize: 15, bold: true, color: INK, valign: "top" });
+      T(s, v, { x: 2.55, y, w: 7.0, h: i === 2 ? 0.8 : 0.4, fontSize: 15, color: INK, valign: "top" });
     });
   }
 
   // 2. Brief about the idea
   {
     const s = slide("Brief about the idea", "A misread gauge can hide a fault. Can AI read one?");
-    s.addText([
-      { text: "Plants, labs and ships still run on analog pressure gauges. Vision models are being proposed to read them from a camera, yet no benchmark checks whether they can.", options: { breakLine: true, paraSpaceAfter: 8 } },
+    T(s, [
+      { text: "Plants, labs and ships still run on analog pressure gauges. Vision models are being proposed to read them from a camera, yet no benchmark checks whether they can.", options: { breakLine: true, paraSpaceAfter: 9 } },
       { text: "We built one: a generator of gauge dials with exact readings under controlled conditions, plus 84 hand-checked photos of real gauges. It queries a model, scores every answer and shows where it breaks.", options: {} },
-    ], { x: 0.5, y: 1.68, w: 5.2, h: 2.0, fontSize: 13.5, color: INK, valign: "top", margin: 0, isTextBox: true });
-    s.addText("WHO NEEDS IT", { x: 0.5, y: 3.78, w: 5, h: 0.22, fontSize: 10, bold: true, color: MUTED, charSpacing: 2, margin: 0, isTextBox: true });
-    const users = [["robot", "Inspection robots and drones"], ["mobile", "Maintenance and safety apps"], ["check", "Teams choosing a model to deploy"]];
-    users.forEach(([k, t], i) => {
-      const y = 4.08 + i * 0.4;
-      badge(s, k, 0.5, y, 0.3, i === 2 ? ORANGE : BLUE);
-      s.addText(t, { x: 0.92, y, w: 4.6, h: 0.3, fontSize: 12.5, color: INK, margin: 0, valign: "middle", isTextBox: true });
+    ], { x: 0.5, y: 1.7, w: 5.2, h: 2.0, fontSize: 12.5, color: SUB, valign: "top", lineSpacingMultiple: 1.08 });
+    T(s, "WHO NEEDS IT", { x: 0.5, y: 3.8, w: 5, h: 0.22, fontSize: 9, bold: true, color: AMBER, charSpacing: 3 });
+    [["robot", "Inspection robots and drones"], ["mobile", "Maintenance and safety apps"], ["check", "Teams choosing a model to deploy"]].forEach(([k, t], i) => {
+      const y = 4.1 + i * 0.4;
+      badge(s, k, 0.5, y, 0.3, false);
+      T(s, t, { x: 0.92, y, w: 4.6, h: 0.3, fontSize: 12, valign: "middle" });
     });
     const stats = [
-      [pct(qb.syn.clean), `best open model on clean synthetic dials (${pct(qb.syn.all)} over all 8 conditions)`, NAVY, TINT],
-      [pct(qb.real.acc2), "the same model on real gauge photos, within ±2% of scale", ORANGE, WARM],
-      [`${qb.real.zero_ok} / ${qb.real.zeros}`, "real gauges resting on 0 that it read as 0", NAVY, TINT],
+      [pct(qb.syn.clean), `best open model on clean synthetic dials (${pct(qb.syn.all)} over all 8 conditions)`, false],
+      [pct(qb.real.acc2), "the same model on real gauge photos, within ±2% of scale", true],
+      [`${qb.real.zero_ok} / ${qb.real.zeros}`, "real gauges resting on 0 that it read as 0", false],
     ];
-    stats.forEach(([big, small, c, f], i) => {
-      const y = 1.68 + i * 1.22;
-      card(s, 6.1, y, 3.4, 1.08, f);
-      s.addText(big, { x: 6.3, y: y + 0.06, w: 3.0, h: 0.56, fontSize: 30, bold: true, color: c, margin: 0, isTextBox: true });
-      s.addText(small, { x: 6.3, y: y + 0.6, w: 3.05, h: 0.44, fontSize: 10.5, color: MUTED, margin: 0, valign: "top", isTextBox: true });
+    stats.forEach(([big, small, hot], i) => {
+      const y = 1.7 + i * 1.2;
+      card(s, 6.1, y, 3.4, 1.06, hot);
+      T(s, big, { x: 6.3, y: y + 0.04, w: 3.0, h: 0.58, fontFace: LIGHT, fontSize: 32, color: hot ? AMBER : TEXT });
+      T(s, small, { x: 6.3, y: y + 0.6, w: 3.05, h: 0.42, fontSize: 9.5, color: SUB, valign: "top" });
     });
   }
 
@@ -120,55 +134,53 @@ async function main() {
     ];
     cols.forEach(([k, h, pts], i) => {
       const x = 0.5 + i * 3.05, hot = i === 2;
-      card(s, x, 1.68, 2.85, 3.6, hot ? WARM : TINT);
-      badge(s, k, x + 0.22, 1.88, 0.5, hot ? ORANGE : NAVY);
-      s.addText(h, { x: x + 0.22, y: 2.48, w: 2.45, h: 0.56, fontSize: 15, valign: "top", bold: true, color: INK, margin: 0, isTextBox: true });
-      s.addText(pts.map((t, j) => ({ text: t, options: { bullet: { indent: 12 }, breakLine: j < pts.length - 1 } })),
-        { x: x + 0.22, y: 3.1, w: 2.45, h: 2.1, fontSize: 12.5, color: INK, margin: 0, valign: "top", paraSpaceAfter: 9, isTextBox: true });
+      card(s, x, 1.7, 2.85, 3.58, hot);
+      badge(s, k, x + 0.22, 1.9, 0.5, hot);
+      T(s, h, { x: x + 0.22, y: 2.52, w: 2.45, h: 0.56, fontSize: 14, bold: true, color: hot ? AMBER : TEXT, valign: "top" });
+      T(s, pts.map((t, j) => ({ text: t, options: { bullet: { indent: 12 }, breakLine: j < pts.length - 1 } })),
+        { x: x + 0.22, y: 3.12, w: 2.45, h: 2.05, fontSize: 11.5, color: SUB, valign: "top", paraSpaceAfter: 9 });
     });
   }
 
-  // 4. Key finding (dark pattern break)
+  // 4. Key finding
   {
-    const s = slide("Key finding", "Vision models read the wrong end of the needle", true);
-    const photos = [["real_02040d6620_sq.jpg", "Resting on 0", "Qwen 0.5 · Gemma 1.5"], ["real_1d4247c088_sq.jpg", "Reads 9 psi", "both models: 1.5 (bar scale)"]];
-    photos.forEach(([f, h, t], i) => {
+    const s = slide("Key finding", "Vision models read the wrong end of the needle");
+    [["real_02040d6620_sq.jpg", "Resting on 0", "Qwen 0.5 · Gemma 1.5"], ["real_1d4247c088_sq.jpg", "Reads 9 psi", "both models: 1.5 (bar scale)"]].forEach(([f, h, t], i) => {
       const x = 0.5 + i * 2.55;
+      s.addShape(pres.shapes.RECTANGLE, { x: x - 0.03, y: 1.67, w: 2.41, h: 2.41, fill: { color: CARD_LINE }, line: { color: CARD_LINE } });
       s.addImage({ path: A(f), x, y: 1.7, w: 2.35, h: 2.35, altText: `${h}: ${t}` });
-      s.addText(h, { x, y: 4.12, w: 2.35, h: 0.28, fontSize: 13, bold: true, color: "FFFFFF", margin: 0, isTextBox: true });
-      s.addText(t, { x, y: 4.4, w: 2.35, h: 0.26, fontSize: 11.5, color: "F2A766", margin: 0, isTextBox: true });
+      T(s, h, { x, y: 4.14, w: 2.35, h: 0.28, fontSize: 12.5, bold: true });
+      T(s, t, { x, y: 4.42, w: 2.35, h: 0.26, fontSize: 11, color: AMBER });
     });
-    s.addText("Photos: Amfeli, CC BY 4.0; Famartin, CC BY-SA 4.0 (Wikimedia Commons)", { x: 0.5, y: 4.78, w: 4.9, h: 0.2, fontSize: 8, color: ICE, margin: 0, isTextBox: true });
-    const big = [
-      [`${qb.real.zero_ok} / ${qb.real.zeros}`, "real gauges resting on 0 that the best open model read correctly. It names the value under the counterweight instead."],
-      [`${pct(qb.syn.clean)} → ${pct(qb.syn.counterweight)}`, "same synthetic dial and reading, only the needle given a counterweight"],
-    ];
-    big.forEach(([b, t], i) => {
+    T(s, "Photos: Amfeli, CC BY 4.0; Famartin, CC BY-SA 4.0 (Wikimedia Commons)", { x: 0.5, y: 4.8, w: 4.9, h: 0.2, fontSize: 7.5, color: SUB });
+    [
+      [`${qb.real.zero_ok} / ${qb.real.zeros}`, "real gauges resting on 0 that the best open model read correctly. It names the value under the counterweight instead.", true],
+      [`${pct(qb.syn.clean)} → ${pct(qb.syn.counterweight)}`, "same synthetic dial and reading, only the needle given a counterweight", false],
+    ].forEach(([b, t, hot], i) => {
       const y = 1.7 + i * 1.6;
-      card(s, 5.75, y, 3.75, 1.42, DARKCARD);
-      s.addText(b, { x: 5.95, y: y + 0.1, w: 3.4, h: 0.62, fontSize: 32, bold: true, color: "FFFFFF", margin: 0, isTextBox: true });
-      s.addText(t, { x: 5.95, y: y + 0.74, w: 3.4, h: 0.62, fontSize: 11, color: ICE, margin: 0, valign: "top", isTextBox: true });
+      card(s, 5.75, y, 3.75, 1.42, hot);
+      T(s, b, { x: 5.95, y: y + 0.08, w: 3.4, h: 0.64, fontFace: LIGHT, fontSize: 34, color: hot ? AMBER : TEXT });
+      T(s, t, { x: 5.95, y: y + 0.76, w: 3.4, h: 0.6, fontSize: 10, color: SUB, valign: "top" });
     });
   }
 
   // 5. Features
   {
     const s = slide("Features offered by the solution", "Everything needed to test a vision model on gauges");
-    const feats = [
+    [
       ["cogs", "Synthetic dial generator", "Seeded, exact readings: 100 dials x 8 conditions = 800 images, identical on any machine."],
       ["camera", "Real-photo test set", "363 Commons photos screened, 84 usable, every reading checked by a person."],
       ["plug", "Pluggable model adapters", "Ollama (local), Gemini, Claude and a mock. Keys only from environment variables."],
       ["redo", "Robust querying", "Retries, rate-limit waits, every raw reply logged, cached resume after any stop."],
       ["chart", "Scoring and reports", "Accuracy within tolerance, per-condition tables, worst failures, 95% intervals."],
       ["shield", "Validation built in", "55 unit tests and 23 planted bugs, all caught, on Windows and in Docker."],
-    ];
-    feats.forEach(([k, h, t], i) => {
-      const c = i % 2, r = Math.floor(i / 2);
-      const x = 0.5 + c * 4.6, y = 1.68 + r * 1.2;
-      card(s, x, y, 4.4, 1.06);
-      badge(s, k, x + 0.2, y + 0.24, 0.56, i === 5 ? ORANGE : NAVY);
-      s.addText(h, { x: x + 0.95, y: y + 0.12, w: 3.3, h: 0.32, fontSize: 14, bold: true, color: INK, margin: 0, valign: "middle", isTextBox: true });
-      s.addText(t, { x: x + 0.95, y: y + 0.46, w: 3.3, h: 0.55, fontSize: 11, color: MUTED, margin: 0, valign: "top", isTextBox: true });
+    ].forEach(([k, h, t], i) => {
+      const c = i % 2, r = Math.floor(i / 2), hot = i === 5;
+      const x = 0.5 + c * 4.6, y = 1.7 + r * 1.2;
+      card(s, x, y, 4.4, 1.06, hot);
+      badge(s, k, x + 0.2, y + 0.25, 0.56, hot);
+      T(s, h, { x: x + 0.95, y: y + 0.13, w: 3.3, h: 0.32, fontSize: 13.5, bold: true, color: hot ? AMBER : TEXT, valign: "middle" });
+      T(s, t, { x: x + 0.95, y: y + 0.47, w: 3.3, h: 0.55, fontSize: 10.5, color: SUB, valign: "top" });
     });
   }
 
@@ -177,80 +189,81 @@ async function main() {
     const s = slide("Process flow", "Two test sets, one scoring pipeline");
     const steps = [["Generate", "Seeded dials, 8 conditions,\nexact true value"], ["Query", "Image + fixed prompt\nto each vision model"],
       ["Score", "±2 units (synthetic)\n±2% of span (real)"], ["Report", "Per-condition tables,\nworst failures, intervals"]];
-    const w = 1.85, gap = 0.45, y = 1.8;
+    const w = 1.85, gap = 0.45, y = 1.82;
+    const arrow = (x, yy, kind) => s.addShape(kind || pres.shapes.RIGHT_ARROW, { x, y: yy, w: kind ? 0.32 : gap - 0.18, h: kind ? 0.46 : 0.3, fill: { color: AMBER }, line: { color: AMBER } });
     steps.forEach(([h, t], i) => {
       const x = 0.5 + i * (w + gap), hot = i === 3;
-      card(s, x, y, w, 1.3, hot ? WARM : TINT);
-      s.addText(h, { x, y: y + 0.14, w, h: 0.38, align: "center", fontSize: 16, bold: true, color: hot ? ORANGE : NAVY, margin: 0, isTextBox: true });
-      s.addText(t, { x: x + 0.1, y: y + 0.55, w: w - 0.2, h: 0.65, align: "center", fontSize: 11, color: INK, margin: 0, valign: "top", isTextBox: true });
-      if (i < 3) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + w + 0.08, y: y + 0.47, w: gap - 0.16, h: 0.34, fill: { color: BLUE }, line: { color: BLUE } });
+      card(s, x, y, w, 1.28, hot);
+      T(s, `0${i + 1}`, { x: x + 0.15, y: y + 0.1, w: 0.5, h: 0.2, fontSize: 9, bold: true, color: AMBER, charSpacing: 2 });
+      T(s, h, { x, y: y + 0.28, w, h: 0.34, align: "center", fontSize: 15, bold: true, color: hot ? AMBER : TEXT });
+      T(s, t, { x: x + 0.1, y: y + 0.66, w: w - 0.2, h: 0.56, align: "center", fontSize: 10, color: SUB, valign: "top" });
+      if (i < 3) arrow(x + w + 0.09, y + 0.49);
     });
-    const y2 = 3.7;
+    const y2 = 3.72;
     [["Commons photos", "363 downloaded,\n84 usable"], ["Hand labels", "reading, range, unit;\nall checked by a person"]].forEach(([h, t], i) => {
       const x = 0.5 + i * (w + gap);
       card(s, x, y2, w, 1.2);
-      s.addText(h, { x, y: y2 + 0.12, w, h: 0.36, align: "center", fontSize: 15, bold: true, color: NAVY, margin: 0, isTextBox: true });
-      s.addText(t, { x: x + 0.1, y: y2 + 0.5, w: w - 0.2, h: 0.62, align: "center", fontSize: 11, color: INK, margin: 0, valign: "top", isTextBox: true });
+      T(s, h, { x, y: y2 + 0.16, w, h: 0.34, align: "center", fontSize: 14, bold: true });
+      T(s, t, { x: x + 0.1, y: y2 + 0.54, w: w - 0.2, h: 0.58, align: "center", fontSize: 10, color: SUB, valign: "top" });
     });
-    s.addShape(pres.shapes.RIGHT_ARROW, { x: 0.5 + w + 0.08, y: y2 + 0.43, w: gap - 0.16, h: 0.34, fill: { color: BLUE }, line: { color: BLUE } });
-    s.addShape(pres.shapes.UP_ARROW, { x: 0.5 + (w + gap) + w / 2 - 0.17, y: 3.16, w: 0.34, h: 0.5, fill: { color: BLUE }, line: { color: BLUE } });
-    card(s, 5.1, y2, 4.4, 1.2, WARM);
-    badge(s, "chart", 5.3, y2 + 0.33, 0.54, ORANGE);
-    s.addText("Both sets go through the same query, score and report steps. compare.py joins every model and prompt into one table.",
-      { x: 6.05, y: y2 + 0.1, w: 3.3, h: 1.0, fontSize: 12, color: INK, margin: 0, valign: "middle", isTextBox: true });
+    arrow(0.5 + w + 0.09, y2 + 0.45);
+    arrow(0.5 + (w + gap) + w / 2 - 0.16, 3.17, pres.shapes.UP_ARROW);
+    card(s, 5.1, y2, 4.4, 1.2, true);
+    badge(s, "chart", 5.3, y2 + 0.33, 0.54, true);
+    T(s, "Both sets go through the same query, score and report steps. compare.py joins every model and prompt into one table.",
+      { x: 6.05, y: y2 + 0.1, w: 3.3, h: 1.0, fontSize: 11.5, color: TEXT, valign: "middle" });
   }
 
   // 7. What the pipeline produces
   {
     const s = slide("Sample outputs", "What the pipeline produces");
-    const W = 1.85, Y = 1.66;
-    const tiles = [
-      ["dial_0003_clean.png", "Synthetic, clean", "true reading 19", NAVY],
-      ["dial_0003_counterweight.png", "Synthetic, counterweight", "same dial, same 19", NAVY],
-      ["real_02040d6620_sq.jpg", "Real: resting on 0", "Qwen 0.5 · Gemma 1.5", ORANGE],
-      ["real_1d4247c088_sq.jpg", "Real: 9 psi", "both models: 1.5 (bar scale)", ORANGE],
-    ];
-    tiles.forEach(([f, h, t, c], i) => {
+    const W = 1.85, Y = 1.68;
+    [
+      ["dial_0003_clean.png", "Synthetic, clean", "true reading 19", false],
+      ["dial_0003_counterweight.png", "Synthetic, counterweight", "same dial, same 19", false],
+      ["real_02040d6620_sq.jpg", "Real: resting on 0", "Qwen 0.5 · Gemma 1.5", true],
+      ["real_1d4247c088_sq.jpg", "Real: 9 psi", "both models: 1.5 (bar scale)", true],
+    ].forEach(([f, h, t, real], i) => {
       const x = 0.5 + i * (W + 0.533);
+      s.addShape(pres.shapes.RECTANGLE, { x: x - 0.03, y: Y - 0.03, w: W + 0.06, h: W + 0.06, fill: { color: CARD_LINE }, line: { color: CARD_LINE } });
       s.addImage({ path: A(f), x, y: Y, w: W, h: W, altText: `${h}: ${t}` });
-      s.addText(h, { x, y: Y + W + 0.05, w: W + 0.3, h: 0.25, fontSize: 12, bold: true, color: c, margin: 0, isTextBox: true });
-      s.addText(t, { x, y: Y + W + 0.3, w: W + 0.3, h: 0.22, fontSize: 10.5, color: INK, margin: 0, isTextBox: true });
+      T(s, h, { x, y: Y + W + 0.07, w: W + 0.3, h: 0.25, fontSize: 11.5, bold: true, color: real ? AMBER : TEXT });
+      T(s, t, { x, y: Y + W + 0.32, w: W + 0.3, h: 0.22, fontSize: 10, color: SUB });
     });
-    s.addText("Photos: Amfeli, CC BY 4.0; Famartin, CC BY-SA 4.0 (Wikimedia Commons)", { x: 5.37, y: Y + W + 0.53, w: 4.13, h: 0.18, fontSize: 8, color: MUTED, margin: 0, isTextBox: true });
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: 4.32, w: 9.0, h: 0.98, rectRadius: 0.08, fill: { color: "1B1F24" }, line: { color: "1B1F24" } });
+    T(s, "Photos: Amfeli, CC BY 4.0; Famartin, CC BY-SA 4.0 (Wikimedia Commons)", { x: 5.37, y: Y + W + 0.55, w: 4.13, h: 0.18, fontSize: 7.5, color: SUB });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: 4.36, w: 9.0, h: 0.94, rectRadius: 0.06, fill: { color: "070F1A" }, line: { color: CARD_LINE, width: 0.75 } });
     const L = (t, c, last) => ({ text: t, options: { color: c, breakLine: !last } });
-    s.addText([L("> python run_pipeline.py --adapter ollama", "8FC3FF"), L(`Overall accuracy (+/-2): ${pct(qb.syn.all, 1)} (472/800)`, "FFFFFF"),
-      L("> python run_real.py --adapter ollama", "8FC3FF"), L(`Real photos: ${pct(qb.real.acc2, 1)} within ±2% of scale (11/84)`, "FFFFFF", true)],
-      { x: 0.7, y: 4.38, w: 4.5, h: 0.86, fontFace: "Consolas", fontSize: 10, valign: "middle", margin: 0, isTextBox: true });
-    s.addText([L("> python compare.py", "8FC3FF"), L("Wrote results/comparison.md", "FFFFFF"), L("> python validate.py", "8FC3FF"), L("Mutation score: 23/23", "F2A766", true)],
-      { x: 5.37, y: 4.38, w: 4.0, h: 0.86, fontFace: "Consolas", fontSize: 10, valign: "middle", margin: 0, isTextBox: true });
+    T(s, [L("> python run_pipeline.py --adapter ollama", ICE), L(`Overall accuracy (+/-2): ${pct(qb.syn.all, 1)} (472/800)`, TEXT),
+      L("> python run_real.py --adapter ollama", ICE), L(`Real photos: ${pct(qb.real.acc2, 1)} within ±2% of scale (11/84)`, TEXT, true)],
+      { x: 0.7, y: 4.4, w: 4.5, h: 0.86, fontFace: "Consolas", fontSize: 10, valign: "middle" });
+    T(s, [L("> python compare.py", ICE), L("Wrote results/comparison.md", TEXT), L("> python validate.py", ICE), L("Mutation score: 23/23", AMBER, true)],
+      { x: 5.37, y: 4.4, w: 4.0, h: 0.86, fontFace: "Consolas", fontSize: 10, valign: "middle" });
   }
 
   // 8. Architecture
   {
     const s = slide("Architecture", "Four layers, each one swappable");
-    const layers = [
-      ["Run scripts", "run_pipeline.py  ·  run_real.py  ·  compare.py  ·  fetch_real_photos.py", NAVY, "FFFFFF"],
-      ["Evaluation", "evaluate.py (retries, cache, raw log)  ·  scoring.py  ·  report.py", BLUE, "FFFFFF"],
-      ["Model adapters", "models.py: Ollama (local)  ·  Gemini (OpenAI-compatible)  ·  Claude  ·  Mock", "3E7FB8", "FFFFFF"],
-      ["Data", "dial.py · conditions.py · dataset.py (seeded)  ·  data/real/labels.csv", "DCE7F2", INK],
-    ];
-    layers.forEach(([h, t, fill, fc], i) => {
-      const y = 1.68 + i * 0.8;
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y, w: 6.6, h: 0.66, rectRadius: 0.06, fill: { color: fill }, line: { color: fill } });
-      s.addText(h, { x: 0.72, y, w: 1.7, h: 0.66, fontSize: 13.5, bold: true, color: fc, margin: 0, valign: "middle", isTextBox: true });
-      s.addText(t, { x: 2.4, y, w: 4.6, h: 0.66, fontSize: 10.5, color: fc, margin: 0, valign: "middle", isTextBox: true });
+    [
+      ["Run scripts", "run_pipeline.py  ·  run_real.py  ·  compare.py  ·  fetch_real_photos.py", "2B5A88"],
+      ["Evaluation", "evaluate.py (retries, cache, raw log)  ·  scoring.py  ·  report.py", "234B73"],
+      ["Model adapters", "models.py: Ollama (local)  ·  Gemini  ·  Claude  ·  Mock", "1C3C5E"],
+      ["Data", "dial.py · conditions.py · dataset.py (seeded)  ·  data/real/labels.csv", "152E49"],
+    ].forEach(([h, t, fill], i) => {
+      const y = 1.7 + i * 0.8;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y, w: 6.6, h: 0.66, rectRadius: 0.05, fill: { color: fill }, line: { color: "3A6C9C", width: 0.5 } });
+      T(s, h, { x: 0.72, y, w: 1.7, h: 0.66, fontSize: 13, bold: true, valign: "middle" });
+      T(s, t, { x: 2.4, y, w: 4.6, h: 0.66, fontSize: 10, color: "D3E1EE", valign: "middle" });
     });
-    card(s, 7.35, 1.68, 2.15, 3.06, WARM);
-    badge(s, "shield", 7.55, 1.86, 0.5, ORANGE);
-    s.addText([
-      { text: "Quality", options: { bold: true, fontSize: 14, color: ORANGE, breakLine: true } },
+    card(s, 7.35, 1.7, 2.15, 3.06, true);
+    badge(s, "shield", 7.55, 1.88, 0.5, true);
+    T(s, [
+      { text: "Quality", options: { bold: true, fontSize: 13.5, color: AMBER, breakLine: true } },
       { text: "55 unit tests", options: { breakLine: true } },
       { text: "23 planted bugs, all caught", options: { breakLine: true } },
       { text: "Docker: same results on Linux", options: { breakLine: true } },
       { text: "config.json: one seed for everything" },
-    ], { x: 7.55, y: 2.48, w: 1.85, h: 2.2, fontSize: 11, color: INK, margin: 0, valign: "top", paraSpaceAfter: 6, isTextBox: true });
-    s.addText("A new model is one adapter class; a new condition is one function.", { x: 0.5, y: 4.95, w: 9, h: 0.3, fontSize: 12, italic: true, color: MUTED, margin: 0, isTextBox: true });
+    ], { x: 7.55, y: 2.5, w: 1.85, h: 2.2, fontSize: 10.5, color: SUB, valign: "top", paraSpaceAfter: 6 });
+    T(s, "A new model is one adapter class; a new condition is one function.", { x: 0.5, y: 4.97, w: 9, h: 0.3, fontSize: 11.5, italic: true, color: SUB });
   }
 
   // 9. Findings: models
@@ -262,22 +275,19 @@ async function main() {
       { name: "Synthetic, counterweight", labels, values: models.map((m) => m.syn.counterweight) },
       { name: "Real photos (±2%)", labels, values: models.map((m) => +m.real.acc2.toFixed(1)) },
     ], {
-      x: 0.4, y: 1.6, w: 5.9, h: 3.72, barDir: "col", barGapWidthPct: 60, chartColors: [BLUE, SKY, ORANGE],
-      showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 10, dataLabelColor: INK, dataLabelFormatCode: '0"%"',
-      valAxisMaxVal: 100, valAxisMinVal: 0, valAxisLabelFormatCode: '0"%"', valAxisLabelFontSize: 10, catAxisLabelFontSize: 11,
-      valAxisLabelColor: MUTED, catAxisLabelColor: INK, valGridLine: { color: "E3E7EC", size: 0.5 }, catGridLine: { style: "none" },
-      showLegend: true, legendPos: "b", legendFontSize: 10, legendColor: INK, ...chartText,
+      ...chartBase, x: 0.4, y: 1.6, w: 5.9, h: 3.72, barDir: "col", barGapWidthPct: 60, chartColors: [ICE, STEEL, AMBER],
+      dataLabelPosition: "outEnd", dataLabelFontSize: 10, valAxisLabelFormatCode: '0"%"', valAxisLabelFontSize: 9, catAxisLabelFontSize: 11,
+      valGridLine: { color: "1E3651", size: 0.5 },
     });
-    const notes = [
-      ["Counterweight needle", `Same dial, same reading, only the needle shape changes: Qwen falls from ${pct(qb.syn.clean)} to ${pct(qb.syn.counterweight)}.`, ORANGE, WARM],
-      ["Gauges at rest", `${qb.real.zeros} of 84 real gauges read 0. Qwen got ${qb.real.zero_ok}, Gemma ${gb.real.zero_ok}: both read the counterweight end.`, NAVY, TINT],
-      ["Rounding", "All 800 of Qwen's synthetic answers are multiples of 5: it skips the minor ticks.", NAVY, TINT],
-    ];
-    notes.forEach(([h, t, c, f], i) => {
-      const y = 1.68 + i * 1.22;
-      card(s, 6.55, y, 2.95, 1.08, f);
-      s.addText(h, { x: 6.72, y: y + 0.08, w: 2.65, h: 0.3, fontSize: 13, bold: true, color: c, margin: 0, isTextBox: true });
-      s.addText(t, { x: 6.72, y: y + 0.4, w: 2.65, h: 0.64, fontSize: 10.5, color: INK, margin: 0, valign: "top", isTextBox: true });
+    [
+      ["Counterweight needle", `Same dial, same reading, only the needle shape changes: Qwen falls from ${pct(qb.syn.clean)} to ${pct(qb.syn.counterweight)}.`, true],
+      ["Gauges at rest", `${qb.real.zeros} of 84 real gauges read 0. Qwen got ${qb.real.zero_ok}, Gemma ${gb.real.zero_ok}: both read the counterweight end.`, false],
+      ["Rounding", "All 800 of Qwen's synthetic answers are multiples of 5: it skips the minor ticks.", false],
+    ].forEach(([h, t, hot], i) => {
+      const y = 1.7 + i * 1.2;
+      card(s, 6.55, y, 2.95, 1.06, hot);
+      T(s, h, { x: 6.72, y: y + 0.09, w: 2.65, h: 0.3, fontSize: 12.5, bold: true, color: hot ? AMBER : TEXT });
+      T(s, t, { x: 6.72, y: y + 0.41, w: 2.65, h: 0.62, fontSize: 9.5, color: SUB, valign: "top" });
     });
   }
 
@@ -290,89 +300,72 @@ async function main() {
       { name: "Qwen2.5-VL 7B, baseline prompt", labels: nice, values: conds.map((c) => qb.syn[c]) },
       { name: "Same model, pointer_hint prompt", labels: nice, values: conds.map((c) => qh.syn[c]) },
     ], {
-      x: 0.4, y: 1.6, w: 6.1, h: 3.72, barDir: "bar", barGapWidthPct: 45, chartColors: [BLUE, ORANGE],
-      catAxisOrientation: "maxMin", valAxisHidden: true,
-      showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 9, dataLabelColor: INK, dataLabelFormatCode: '0"%"',
-      valAxisMaxVal: 100, valAxisMinVal: 0, catAxisLabelFontSize: 10.5, catAxisLabelColor: INK,
-      valGridLine: { style: "none" }, catGridLine: { style: "none" },
-      showLegend: true, legendPos: "b", legendFontSize: 10, legendColor: INK, ...chartText,
+      ...chartBase, x: 0.4, y: 1.6, w: 6.1, h: 3.72, barDir: "bar", barGapWidthPct: 45, chartColors: [ICE, AMBER],
+      catAxisOrientation: "maxMin", valAxisHidden: true, dataLabelPosition: "outEnd", dataLabelFontSize: 9, catAxisLabelFontSize: 10,
+      valGridLine: { style: "none" },
     });
-    const notes = [
-      ["Harmless", "Glare, tilt, rotation, low light and low contrast barely move accuracy.", NAVY, TINT],
-      ["Harmful", `Blur (${pct(qb.syn.blur)}) and above all the counterweight needle (${pct(qb.syn.counterweight)}).`, NAVY, TINT],
-      ["A prompt is not a fix", `Explaining the counterweight and asking to count ticks cut accuracy from ${pct(qb.syn.all)} to ${pct(qh.syn.all)}; the 95% ranges do not overlap.`, ORANGE, WARM],
-    ];
-    notes.forEach(([h, t, c, f], i) => {
-      const y = 1.68 + i * 1.22;
-      card(s, 6.75, y, 2.75, 1.08, f);
-      s.addText(h, { x: 6.92, y: y + 0.08, w: 2.45, h: 0.3, fontSize: 13, bold: true, color: c, margin: 0, isTextBox: true });
-      s.addText(t, { x: 6.92, y: y + 0.4, w: 2.45, h: 0.64, fontSize: 10.5, color: INK, margin: 0, valign: "top", isTextBox: true });
+    [
+      ["Harmless", "Glare, tilt, rotation, low light and low contrast barely move accuracy.", false],
+      ["Harmful", `Blur (${pct(qb.syn.blur)}) and above all the counterweight needle (${pct(qb.syn.counterweight)}).`, false],
+      ["A prompt is not a fix", `Explaining the counterweight and asking to count ticks cut accuracy from ${pct(qb.syn.all)} to ${pct(qh.syn.all)}; the 95% ranges do not overlap.`, true],
+    ].forEach(([h, t, hot], i) => {
+      const y = 1.7 + i * 1.2;
+      card(s, 6.75, y, 2.75, 1.06, hot);
+      T(s, h, { x: 6.92, y: y + 0.09, w: 2.45, h: 0.3, fontSize: 12.5, bold: true, color: hot ? AMBER : TEXT });
+      T(s, t, { x: 6.92, y: y + 0.41, w: 2.45, h: 0.62, fontSize: 9.5, color: SUB, valign: "top" });
     });
   }
 
-  // 11. Limitations and next steps (dark pattern break)
+  // 11. Limitations and next steps
   {
-    const s = slide("Limitations and next steps", "What the results don't show yet, and what comes next", true);
-    const cols = [
-      ["info", "Honest limits", BLUE, [
-        "84 real photos: 95% ranges about ±7 points wide",
-        "Two small open models (4B and 7B parameters)",
-        "Labels by one annotator, checked by one person",
-        "One synthetic dial design and scale range",
-      ]],
-      ["flag", "Roadmap to the finals", ORANGE, [
-        "Large hosted models: Gemini adapter already built",
-        "More gauge types, including our own photos",
-        "Test a fix: locate the needle tip first, then read",
-        "Package the counterweight test as a model screen",
-      ]],
-    ];
-    cols.forEach(([k, h, c, pts], i) => {
+    const s = slide("Limitations and next steps", "What the results don't show yet, and what comes next");
+    [
+      ["info", "Honest limits", false, ["84 real photos: 95% ranges about ±7 points wide", "Two small open models (4B and 7B parameters)", "Labels by one annotator, checked by one person", "One synthetic dial design and scale range"]],
+      ["flag", "Roadmap to the finals", true, ["Large hosted models: Gemini adapter already built", "More gauge types, including our own photos", "Test a fix: locate the needle tip first, then read", "Package the counterweight test as a model screen"]],
+    ].forEach(([k, h, hot, pts], i) => {
       const x = 0.5 + i * 4.6;
-      card(s, x, 1.68, 4.4, 3.6, DARKCARD);
-      badge(s, k, x + 0.25, 1.88, 0.5, c);
-      s.addText(h, { x: x + 0.9, y: 1.88, w: 3.3, h: 0.5, fontSize: 16, bold: true, color: "FFFFFF", margin: 0, valign: "middle", isTextBox: true });
-      s.addText(pts.map((t, j) => ({ text: t, options: { bullet: { indent: 12 }, breakLine: j < pts.length - 1 } })),
-        { x: x + 0.25, y: 2.65, w: 3.95, h: 2.5, fontSize: 14.5, color: "E6EDF5", margin: 0, valign: "top", paraSpaceAfter: 16, isTextBox: true });
+      card(s, x, 1.7, 4.4, 3.58, hot);
+      badge(s, k, x + 0.25, 1.9, 0.5, hot);
+      T(s, h, { x: x + 0.9, y: 1.9, w: 3.3, h: 0.5, fontSize: 15, bold: true, color: hot ? AMBER : TEXT, valign: "middle" });
+      T(s, pts.map((t, j) => ({ text: t, options: { bullet: { indent: 12 }, breakLine: j < pts.length - 1 } })),
+        { x: x + 0.25, y: 2.68, w: 3.95, h: 2.45, fontSize: 13, color: "D3E1EE", valign: "top", paraSpaceAfter: 15 });
     });
   }
 
   // 12. Technologies
   {
     const s = slide("Technologies used", "Built on free, open tooling");
-    const tech = [
+    [
       ["python", "Python 3.13", "whole pipeline, standard-library HTTP"], ["image", "Pillow + NumPy", "dial rendering and image conditions"],
       ["server", "Ollama", "local Qwen2.5-VL 7B and Gemma 3 4B"], ["cloud", "Hosted-model adapters", "Gemini (OpenAI-compatible) and Claude"],
       ["vial", "unittest + mutation testing", "55 tests, 23 planted bugs"], ["docker", "Docker", "same build and results on Linux"],
       ["wiki", "Wikimedia Commons API", "real gauge photos with licences"], ["robot", "Claude Code", "coding agent used to build it (declared)"],
-    ];
-    tech.forEach(([k, h, t], i) => {
+    ].forEach(([k, h, t], i) => {
       const c = i % 2, r = Math.floor(i / 2), hot = i === 7;
-      const x = 0.5 + c * 4.6, y = 1.68 + r * 0.9;
-      card(s, x, y, 4.4, 0.78, hot ? WARM : TINT);
-      badge(s, k, x + 0.17, y + 0.14, 0.5, hot ? ORANGE : NAVY);
-      s.addText(h, { x: x + 0.85, y: y + 0.08, w: 3.45, h: 0.32, fontSize: 14, bold: true, color: hot ? ORANGE : NAVY, margin: 0, isTextBox: true });
-      s.addText(t, { x: x + 0.85, y: y + 0.4, w: 3.45, h: 0.3, fontSize: 11, color: MUTED, margin: 0, isTextBox: true });
+      const x = 0.5 + c * 4.6, y = 1.7 + r * 0.9;
+      card(s, x, y, 4.4, 0.78, hot);
+      badge(s, k, x + 0.17, y + 0.14, 0.5, hot);
+      T(s, h, { x: x + 0.85, y: y + 0.09, w: 3.45, h: 0.32, fontSize: 13, bold: true, color: hot ? AMBER : TEXT });
+      T(s, t, { x: x + 0.85, y: y + 0.41, w: 3.45, h: 0.3, fontSize: 10, color: SUB });
     });
   }
 
   // 13. Cost
   {
     const s = slide("Estimated implementation cost", "Runs end to end for $0");
-    card(s, 0.5, 1.68, 3.3, 3.6, WARM);
-    s.addText("$0", { x: 0.5, y: 2.0, w: 3.3, h: 1.4, align: "center", fontSize: 80, bold: true, color: ORANGE, margin: 0, isTextBox: true });
-    s.addText("to run the whole benchmark", { x: 0.5, y: 3.45, w: 3.3, h: 0.4, align: "center", fontSize: 14, color: INK, margin: 0, isTextBox: true });
-    const items = [
+    card(s, 0.5, 1.7, 3.3, 3.58, true);
+    T(s, "$0", { x: 0.5, y: 2.0, w: 3.3, h: 1.4, align: "center", fontFace: LIGHT, fontSize: 88, color: AMBER });
+    T(s, "to run the whole benchmark", { x: 0.5, y: 3.5, w: 3.3, h: 0.4, align: "center", fontSize: 13, color: SUB });
+    [
       ["server", "Open models run locally", "Ollama on a laptop GPU: about 1.5 to 2 hours per model for 800 images."],
       ["cloud", "No paid APIs needed", "Both models tested are open and free. Hosted-model adapters are ready but optional."],
       ["wiki", "Open-source tooling and data", "Python, Pillow, NumPy, Docker. Real photos are free-licensed from Wikimedia Commons."],
       ["redo", "Cheap to extend", "A new model is one adapter class; cached replies make reruns free."],
-    ];
-    items.forEach(([k, h, t], i) => {
-      const y = 1.7 + i * 0.9;
-      badge(s, k, 4.15, y + 0.04, 0.46, i === 0 ? ORANGE : NAVY);
-      s.addText(h, { x: 4.8, y, w: 4.7, h: 0.32, fontSize: 14, bold: true, color: INK, margin: 0, isTextBox: true });
-      s.addText(t, { x: 4.8, y: y + 0.33, w: 4.7, h: 0.48, fontSize: 11.5, color: MUTED, margin: 0, valign: "top", isTextBox: true });
+    ].forEach(([k, h, t], i) => {
+      const y = 1.72 + i * 0.9;
+      badge(s, k, 4.15, y + 0.04, 0.46, false);
+      T(s, h, { x: 4.8, y, w: 4.7, h: 0.32, fontSize: 13.5, bold: true });
+      T(s, t, { x: 4.8, y: y + 0.33, w: 4.7, h: 0.48, fontSize: 10.5, color: SUB, valign: "top" });
     });
   }
 
@@ -380,19 +373,19 @@ async function main() {
   {
     const s = slide("Hackathon requirements", "All five deliverables are in the repository");
     const rows = [
-      ["Runnable source code", `Setup in README, one-command runs, Docker image.  ${REPO}`],
+      ["Runnable source code", `README + Docker image, one-command runs:  ${REPO}`],
       ["Sample outputs", "results/: per-run reports, every raw model reply, comparison.md across models and prompts"],
       ["Validation evidence", "55 unit tests; 23 planted bugs all caught (Windows and Docker); fresh-clone test; manual fixes documented"],
       ["Technical explanation", "TECHNICAL.md: design decisions, assumptions, reused components, model choices, limitations, findings"],
       ["Walkthrough demo", "Video of the pipeline end to end: generate, query, score, compare, validate"],
     ];
-    const head = (t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: NAVY }, fontSize: 12 } });
-    const rowH = 0.6, tY = 1.68;
-    s.addTable([[head(""), head("Deliverable"), head("Where it is")]].concat(rows.map(([a, b], i) => {
-      const fill = { color: i % 2 ? "FFFFFF" : TINT };
-      return [{ text: "", options: { fill } }, { text: a, options: { bold: true, color: INK, fill } }, { text: b, options: { color: INK, fill } }];
-    })), { x: 0.5, y: tY, w: 9.0, colW: [0.5, 2.2, 6.3], fontSize: 11, fontFace: FONT, border: { type: "solid", pt: 0.5, color: LINE }, rowH: [0.42].concat(rows.map(() => rowH)), valign: "middle", margin: [0.03, 0.1, 0.03, 0.1] });
-    rows.forEach((_, i) => s.addImage({ data: ICONS.okGreen, x: 0.62, y: tY + 0.42 + i * rowH + (rowH - 0.26) / 2, w: 0.26, h: 0.26 }));
+    const head = (t) => ({ text: t, options: { bold: true, color: AMBER, fill: { color: "0B1828" }, fontSize: 10.5, charSpacing: 1 } });
+    const rowH = 0.6, tY = 1.7;
+    s.addTable([[head(""), head("DELIVERABLE"), head("WHERE IT IS")]].concat(rows.map(([a, b], i) => {
+      const fill = { color: i % 2 ? "0F1F33" : CARD };
+      return [{ text: "", options: { fill } }, { text: a, options: { bold: true, color: TEXT, fill } }, { text: b, options: { color: SUB, fill } }];
+    })), { x: 0.5, y: tY, w: 9.0, colW: [0.5, 2.2, 6.3], fontSize: 10.5, fontFace: BODY, border: { type: "solid", pt: 0.5, color: CARD_LINE }, rowH: [0.4].concat(rows.map(() => rowH)), valign: "middle", margin: [0.03, 0.1, 0.03, 0.1] });
+    rows.forEach((_, i) => s.addImage({ data: OK, x: 0.62, y: tY + 0.4 + i * rowH + (rowH - 0.26) / 2, w: 0.26, h: 0.26 }));
   }
 
   // 15. Thank you
