@@ -11,8 +11,9 @@ const Fa = require("react-icons/fa");
 
 const D = JSON.parse(fs.readFileSync(path.join(__dirname, "data.json"), "utf8"));
 const A = (f) => path.join(__dirname, "assets", f);
-const TEAM_NAME = process.env.TEAM_NAME || "[Team name]";
-const TEAM_LEAD = process.env.TEAM_LEAD || "[Team leader name]";
+const TEAM_NAME = process.env.TEAM_NAME || "Shura";
+const TEAM_LEAD = process.env.TEAM_LEAD || "Bhavya Rawat";
+const TEAM_MEMBERS = process.env.TEAM_MEMBERS || "Parth Vikram Singh, Tanmay Saxena";
 const REPO = "github.com/ninjuu19/analog-gauge-eval";
 const VIDEO = process.env.VIDEO_URL || "";  // demo video link, shown on slides 14 and 15 when set
 const TOTAL = 15;
@@ -130,12 +131,13 @@ async function main() {
     const rows = [
       ["Team Name :", TEAM_NAME],
       ["Team Leader Name :", TEAM_LEAD],
+      ["Team Members :", TEAM_MEMBERS],
       ["Problem Statement :", "Track 2, Visual Problem & Model Evaluation. Can vision models read an analog pressure gauge, and where do they fail?"],
     ];
     rows.forEach(([k, v], i) => {
-      const y = 3.2 + i * 0.5;
+      const y = 3.1 + i * 0.45;
       T(s, k, { x: 0.35, y, w: 2.2, h: 0.4, fontSize: 15, bold: true, color: INK, valign: "top" });
-      T(s, v, { x: 2.55, y, w: 7.0, h: i === 2 ? 0.8 : 0.4, fontSize: 15, color: INK, valign: "top" });
+      T(s, v, { x: 2.55, y, w: 7.0, h: i === 3 ? 0.8 : 0.4, fontSize: 15, color: INK, valign: "top" });
     });
   }
 
@@ -433,9 +435,11 @@ async function main() {
   {
     const s = pres.addSlide();
     s.background = { path: A("bg_11.png") };
+    T(s, [{ text: `Team ${TEAM_NAME}:  `, options: { color: "B8C4D6" } }, { text: `${TEAM_LEAD} (lead), ${TEAM_MEMBERS}`, options: { color: "FFFFFF", bold: true } }],
+      { x: 1.12, y: 4.86, w: 6.5, h: 0.26, fontSize: 11, valign: "top" });
     const links = [{ text: "Code, results and reports:  ", options: { color: "B8C4D6" } }, { text: REPO, options: { color: "FFFFFF", bold: true, breakLine: !!VIDEO } }];
     if (VIDEO) links.push({ text: "Walkthrough video:  ", options: { color: "B8C4D6" } }, { text: VIDEO, options: { color: "FFFFFF", bold: true } });
-    T(s, links, { x: 1.12, y: 4.98, w: 6.0, h: 0.5, fontSize: 11, valign: "top", paraSpaceAfter: 3 });
+    T(s, links, { x: 1.12, y: 5.12, w: 6.0, h: 0.5, fontSize: 11, valign: "top", paraSpaceAfter: 3 });
     s.addNotes(NOTES[14]);
   }
 
