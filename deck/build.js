@@ -33,10 +33,10 @@ const THEMES = {
     layers: ["0E2A47", "1F4570", "2F5D8A", "E3EBF3"], layerText: ["FFFFFF", "FFFFFF", "FFFFFF", "0E2A47"], layerLine: "C9D6E3",
     thead: "0E2A47", theadText: "FFFFFF", alt: "FFFFFF", photoFrame: "D5DEE8" },
 };
-const TH = THEMES[process.env.THEME || "red"];
+const TH = THEMES[process.env.THEME || "coral"];
 const { ACC, SEC, TER, TEXT, SUB, CARD, CARD_LINE, HOT, HOT_LINE, GREEN } = TH;
 const INK = "202729";        // only for the white title slide
-const HEAD = "Segoe UI", BODY = "Segoe UI", LIGHT = "Segoe UI Light";
+const HEAD = "Georgia", BODY = "Segoe UI", SEMI = "Segoe UI Semibold", LIGHT = "Cambria";  // serif headlines; Cambria for big figures (Georgia's 0 is small); sans text
 const OUTFILE = process.env.OUT || "analog_gauge_eval_deck.pptx";
 
 const get = (m, v) => D.find((r) => r.model === m && r.variant === v);
@@ -72,7 +72,7 @@ async function main() {
     const s = pres.addSlide();
     s.background = { path: A(TH.bg) };
     s.addText(eyebrow.toUpperCase(), { x: 0.5, y: 0.76, w: 9, h: 0.22, fontFace: BODY, fontSize: 9.5, bold: true, color: ACC, charSpacing: 3, margin: 0, isTextBox: true });
-    s.addText(headline, { x: 0.5, y: 1.0, w: 9, h: 0.48, fontFace: HEAD, fontSize: 21, bold: true, color: TEXT, margin: 0, valign: "top", isTextBox: true });
+    s.addText(headline, { x: 0.5, y: 1.0, w: 9, h: 0.48, fontFace: HEAD, fontSize: 23, bold: false, color: TEXT, margin: 0, valign: "top", isTextBox: true });
     return s;
   }
   function card(s, x, y, w, h, hot) {
@@ -84,7 +84,10 @@ async function main() {
     const p = d * 0.27;
     s.addImage({ data: solid ? ICD[key] : IC[key], x: x + p, y: y + p, w: d - 2 * p, h: d - 2 * p });
   }
-  const T = (s, text, o) => s.addText(text, { fontFace: BODY, margin: 0, isTextBox: true, color: TEXT, ...o });
+  const T = (s, text, o) => {
+    const semi = o.bold && !o.fontFace;  // titles in semibold, which reads lighter than bold
+    return s.addText(text, { fontFace: BODY, margin: 0, isTextBox: true, color: TEXT, ...o, ...(semi ? { fontFace: SEMI, bold: false } : {}) });
+  };
   const chartBase = {
     showValue: true, dataLabelColor: TEXT, dataLabelFormatCode: '0"%"', valAxisMaxVal: 100, valAxisMinVal: 0,
     catAxisLabelColor: SUB, valAxisLabelColor: SUB, catGridLine: { style: "none" },
@@ -363,7 +366,7 @@ async function main() {
 
   // 13. Cost
   {
-    const s = slide("Estimated implementation cost", "Runs end to end for $0");
+    const s = slide("Estimated implementation cost", "Runs end to end at zero cost");
     card(s, 0.5, 1.7, 3.3, 3.58, true);
     T(s, "$0", { x: 0.5, y: 2.0, w: 3.3, h: 1.4, align: "center", fontFace: LIGHT, fontSize: 88, color: ACC });
     T(s, "to run the whole benchmark", { x: 0.5, y: 3.5, w: 3.3, h: 0.4, align: "center", fontSize: 13, color: SUB });
