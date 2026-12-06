@@ -120,6 +120,14 @@ python run_real.py --adapter ollama --prompt-variant pointer_hint
 
 Real gauges have different ranges, so the error is scored as a percentage of each gauge's span. A reading within ±2% of span counts as correct (`--tolerance-pct`); ±5% is also reported.
 
+## Read one image live
+
+```powershell
+python read_one.py data/real/images/real_1d4247c088.jpg --adapter ollama
+```
+
+Sends one image to the model with the same prompt and parser as the pipeline, and scores the answer if the image has a label. `demo.ps1` walks through the whole project step by step (used for the demo video).
+
 ## Compare runs
 
 ```powershell
