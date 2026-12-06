@@ -134,8 +134,8 @@ MUTANTS = [
     ),
     Mutant(
         "ollama_missing_model_retried", "src/analog_eval/models.py",
-        "if exc.code == 404:",
-        "if exc.code == 404 and False:",
+        "            if exc.code == 404:\n                raise SetupError(\n                    f\"Ollama model",
+        "            if exc.code == 404 and False:\n                raise SetupError(\n                    f\"Ollama model",
         "A model that is not installed is retried per image instead of stopping the run.",
     ),
     Mutant(
@@ -167,6 +167,18 @@ MUTANTS = [
         "half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)",
         "half = z * math.sqrt(p * (1 - p) / n)",
         "Confidence interval uses the plain normal approximation (too narrow, zero-width at 0%).",
+    ),
+    Mutant(
+        "gemini_daily_quota_retried", "src/analog_eval/models.py",
+        'if exc.code == 429 and ("PerDay" in detail',
+        'if exc.code == 999 and ("PerDay" in detail',
+        "A daily-quota 429 is retried on every remaining image instead of stopping the run.",
+    ),
+    Mutant(
+        "gemini_no_rate_spacing", "src/analog_eval/models.py",
+        "wait = self._min_interval_s - (self._clock() - self._last_call)",
+        "wait = 0.0",
+        "Calls are not spaced out, so a free tier's per-minute limit is hit.",
     ),
 ]
 

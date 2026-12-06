@@ -1,9 +1,9 @@
 # Validation report
 
-- Run at: 2026-12-06T06:27:21+05:30
+- Run at: 2026-12-06T12:12:47+05:30
 - Python: 3.13.9 on win32
-- Unit tests: **PASS** (Ran 45 tests in 4.578s); full log in `unit_tests.log`
-- Mutation score: **21 / 21 mutants killed**
+- Unit tests: **PASS** (Ran 55 tests in 7.240s); full log in `unit_tests.log`
+- Mutation score: **23 / 23 mutants killed**
 
 Each mutant plants one deliberate bug in a copy of the code and reruns the tests.
 "Killed" means at least one test failed, so the tests would catch that bug.
@@ -31,3 +31,5 @@ Each mutant plants one deliberate bug in a copy of the code and reruns the tests
 | real_error_over_max | `run_real.py` | Real-photo error divided by the scale maximum, not the span (wrong for gauges not starting at 0). | killed | test_error_is_percent_of_span_not_of_max |
 | real_unusable_rows_scored | `run_real.py` | Photos marked unusable are loaded and scored. | killed | test_only_usable_rows_are_loaded_and_prompt_names_the_unit |
 | wilson_normal_approximation | `compare.py` | Confidence interval uses the plain normal approximation (too narrow, zero-width at 0%). | killed | test_runs_from_both_datasets_are_joined_by_name, test_wilson_interval |
+| gemini_daily_quota_retried | `src/analog_eval/models.py` | A daily-quota 429 is retried on every remaining image instead of stopping the run. | killed | test_daily_quota_stops_run |
+| gemini_no_rate_spacing | `src/analog_eval/models.py` | Calls are not spaced out, so a free tier's per-minute limit is hit. | killed | test_calls_are_spaced_for_rate_limits |

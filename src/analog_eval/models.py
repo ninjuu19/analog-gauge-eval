@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import base64
 import json
+import mimetypes
 import os
+import time
 import urllib.error
 import urllib.request
 from abc import ABC, abstractmethod
@@ -225,6 +227,109 @@ class OllamaModel(VisionModel):
         )
 
 
+class OpenAICompatModel(VisionModel):
+    """Calls any OpenAI-compatible chat-completions endpoint with an image.
+
+    Used for Gemini through Google's OpenAI-compatible API
+    (https://generativelanguage.googleapis.com/v1beta/openai/), and works the same for
+    other providers that speak this format (e.g. GitHub Models). The image goes in as a
+    base64 data URL. The key is read from the environment variable named in
+    `api_key_env`; it is never stored in config or code.
+
+    Free tiers limit requests per minute, so calls are spaced at least `min_interval_s`
+    apart. A 429 is retried with backoff by the caller; if the provider reports a daily
+    quota, the run stops (SetupError) and a later rerun resumes from the cached replies.
+    """
+
+    def __init__(
+        self,
+        model: str,
+        base_url: str,
+        api_key_env: str,
+        name_prefix: str,
+        temperature: float = 0.0,
+        timeout_s: float = 120.0,
+        min_interval_s: float = 0.0,
+        clock=time.monotonic,
+        sleep=time.sleep,
+    ) -> None:
+        api_key = os.environ.get(api_key_env, "").strip()
+        if not api_key:
+            raise CredentialsError(f"Set the {api_key_env} environment variable to use {name_prefix}.")
+        self.name = f"{name_prefix}/{model}"
+        self._model = model
+        self._url = base_url.rstrip("/") + "/chat/completions"
+        self._key = api_key
+        self._temperature = temperature
+        self._timeout_s = timeout_s
+        self._min_interval_s = min_interval_s
+        self._clock = clock
+        self._sleep = sleep
+        self._last_call: float | None = None
+
+    def _throttle(self) -> None:
+        if self._last_call is not None and self._min_interval_s > 0:
+            wait = self._min_interval_s - (self._clock() - self._last_call)
+            if wait > 0:
+                self._sleep(wait)
+        self._last_call = self._clock()
+
+    def read_image(self, image_path: Path, prompt: str) -> ModelReply:
+        mime = mimetypes.guess_type(image_path.name)[0] or "image/png"
+        image_b64 = base64.standard_b64encode(image_path.read_bytes()).decode("utf-8")
+        body = {
+            "model": self._model,
+            "temperature": self._temperature,
+            "messages": [{
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": prompt},
+                    {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{image_b64}"}},
+                ],
+            }],
+        }
+        req = urllib.request.Request(
+            self._url,
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {self._key}"},
+            method="POST",
+        )
+        self._throttle()
+        try:
+            with urllib.request.urlopen(req, timeout=self._timeout_s) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:800]
+            if exc.code in (401, 403):
+                raise CredentialsError(f"{self.name}: HTTP {exc.code}, key rejected: {detail}") from exc
+            if exc.code == 404:
+                raise SetupError(f"{self.name}: model not found (HTTP 404): {detail}") from exc
+            if exc.code == 429 and ("PerDay" in detail or "per day" in detail.lower()):
+                raise SetupError(f"{self.name}: daily quota reached; rerun later to resume. {detail}") from exc
+            if exc.code == 429:
+                # Per-minute limit: wait it out here, since the caller's backoff is seconds.
+                try:
+                    wait = float(exc.headers.get("Retry-After") or 20)
+                except ValueError:
+                    wait = 20.0
+                self._sleep(min(wait, 60.0))
+            if exc.code in (408, 429) or exc.code >= 500:
+                raise RetryableError(f"{self.name}: HTTP {exc.code}: {detail}") from exc
+            raise ModelError(f"{self.name}: HTTP {exc.code}: {detail}") from exc
+        except urllib.error.URLError as exc:
+            raise RetryableError(f"network error talking to {self.name}: {exc.reason}") from exc
+        except TimeoutError as exc:
+            raise RetryableError(f"{self.name} timed out after {self._timeout_s:g}s") from exc
+
+        choice = (payload.get("choices") or [{}])[0]
+        finish = choice.get("finish_reason")
+        return ModelReply(
+            text=(choice.get("message") or {}).get("content") or "",
+            raw=payload,
+            stop_reason=None if finish in (None, "stop") else finish,
+        )
+
+
 def _ollama_error_detail(exc: urllib.error.HTTPError) -> str:
     raw = exc.read().decode("utf-8", errors="replace")[:500]
     try:
@@ -254,4 +359,14 @@ def build_model(eval_cfg: dict[str, Any]) -> VisionModel:
             temperature=float(sub.get("temperature", 0)),
             timeout_s=float(sub.get("timeout_s", 300)),
         )
-    raise ValueError(f"Unknown adapter {adapter!r}; use 'mock', 'anthropic' or 'ollama'")
+    if adapter == "gemini":
+        return OpenAICompatModel(
+            model=sub["model"],
+            base_url=sub.get("base_url", "https://generativelanguage.googleapis.com/v1beta/openai/"),
+            api_key_env=sub.get("api_key_env", "GEMINI_API_KEY"),
+            name_prefix="gemini",
+            temperature=float(sub.get("temperature", 0)),
+            timeout_s=float(sub.get("timeout_s", 120)),
+            min_interval_s=float(sub.get("min_interval_s", 0)),
+        )
+    raise ValueError(f"Unknown adapter {adapter!r}; use 'mock', 'anthropic', 'ollama' or 'gemini'")

@@ -30,6 +30,16 @@ test_out_of_memory_is_setup_error (test_ollama.OllamaStubTests.test_out_of_memor
 test_request_format_and_reply (test_ollama.OllamaStubTests.test_request_format_and_reply) ... ok
 test_server_error_is_retryable (test_ollama.OllamaStubTests.test_server_error_is_retryable) ... ok
 test_truncated_reply_reports_stop_reason (test_ollama.OllamaStubTests.test_truncated_reply_reports_stop_reason) ... ok
+test_build_model_uses_gemini_section (test_openai_compat.OpenAICompatTests.test_build_model_uses_gemini_section) ... ok
+test_calls_are_spaced_for_rate_limits (test_openai_compat.OpenAICompatTests.test_calls_are_spaced_for_rate_limits) ... ok
+test_daily_quota_stops_run (test_openai_compat.OpenAICompatTests.test_daily_quota_stops_run) ... ok
+test_jpeg_photo_sent_as_jpeg (test_openai_compat.OpenAICompatTests.test_jpeg_photo_sent_as_jpeg) ... ok
+test_missing_key_is_credentials_error (test_openai_compat.OpenAICompatTests.test_missing_key_is_credentials_error) ... ok
+test_rate_limit_waits_then_retries (test_openai_compat.OpenAICompatTests.test_rate_limit_waits_then_retries) ... ok
+test_rejected_key_stops_run (test_openai_compat.OpenAICompatTests.test_rejected_key_stops_run) ... ok
+test_request_format_and_reply (test_openai_compat.OpenAICompatTests.test_request_format_and_reply) ... ok
+test_server_error_retryable_bad_request_permanent (test_openai_compat.OpenAICompatTests.test_server_error_retryable_bad_request_permanent) ... ok
+test_truncated_reply_reports_stop_reason (test_openai_compat.OpenAICompatTests.test_truncated_reply_reports_stop_reason) ... ok
 test_reports_photos_not_downloaded (test_real.MissingPhotoTests.test_reports_photos_not_downloaded) ... ok
 test_error_is_percent_of_span_not_of_max (test_real.PercentScoringTests.test_error_is_percent_of_span_not_of_max) ... ok
 test_group_stats (test_real.PercentScoringTests.test_group_stats) ... ok
@@ -49,6 +59,6 @@ test_missing_credentials_stops_the_run (test_scoring.StopReasonAndCredentialsTes
 test_refusal_is_recorded_as_error (test_scoring.StopReasonAndCredentialsTests.test_refusal_is_recorded_as_error) ... ok
 
 ----------------------------------------------------------------------
-Ran 45 tests in 4.578s
+Ran 55 tests in 7.240s
 
 OK

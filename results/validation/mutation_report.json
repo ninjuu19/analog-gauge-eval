@@ -139,8 +139,8 @@
     {
       "name": "ollama_missing_model_retried",
       "file": "src/analog_eval/models.py",
-      "old": "if exc.code == 404:",
-      "new": "if exc.code == 404 and False:",
+      "old": "            if exc.code == 404:\n                raise SetupError(\n                    f\"Ollama model",
+      "new": "            if exc.code == 404 and False:\n                raise SetupError(\n                    f\"Ollama model",
       "bug": "A model that is not installed is retried per image instead of stopping the run.",
       "status": "killed",
       "detail": "test_missing_model_is_setup_error"
@@ -189,6 +189,24 @@
       "bug": "Confidence interval uses the plain normal approximation (too narrow, zero-width at 0%).",
       "status": "killed",
       "detail": "test_runs_from_both_datasets_are_joined_by_name, test_wilson_interval"
+    },
+    {
+      "name": "gemini_daily_quota_retried",
+      "file": "src/analog_eval/models.py",
+      "old": "if exc.code == 429 and (\"PerDay\" in detail",
+      "new": "if exc.code == 999 and (\"PerDay\" in detail",
+      "bug": "A daily-quota 429 is retried on every remaining image instead of stopping the run.",
+      "status": "killed",
+      "detail": "test_daily_quota_stops_run"
+    },
+    {
+      "name": "gemini_no_rate_spacing",
+      "file": "src/analog_eval/models.py",
+      "old": "wait = self._min_interval_s - (self._clock() - self._last_call)",
+      "new": "wait = 0.0",
+      "bug": "Calls are not spaced out, so a free tier's per-minute limit is hit.",
+      "status": "killed",
+      "detail": "test_calls_are_spaced_for_rate_limits"
     }
   ]
 }

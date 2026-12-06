@@ -31,10 +31,11 @@ from analog_eval.scoring import annotate, summarize, worst_failures  # noqa: E40
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", type=Path, default=ROOT / "config.json")
-    parser.add_argument("--adapter", choices=["mock", "anthropic", "ollama"], help="override the config adapter")
+    parser.add_argument("--adapter", choices=["mock", "anthropic", "ollama", "gemini"], help="override the config adapter")
     parser.add_argument("--model", help="override the model id of the chosen adapter")
     parser.add_argument("--skip-generate", action="store_true", help="reuse existing images and labels")
     parser.add_argument("--fresh", action="store_true", help="ignore cached replies and call the model again")
+    parser.add_argument("--conditions", help="comma-separated subset of conditions to query, e.g. clean,counterweight (default: all)")
     parser.add_argument("--prompt-variant", help="name of a prompt in evaluation.prompts (default: evaluation.prompt_variant)")
     args = parser.parse_args()
 
@@ -54,6 +55,12 @@ def main() -> None:
         print(f"Generated dataset in {ds['images_dir']}")
 
     labels = load_labels(ROOT / ds["labels_path"])
+    if args.conditions:
+        wanted = {c.strip() for c in args.conditions.split(",") if c.strip()}
+        unknown = wanted - set(cfg["conditions"])
+        if unknown:
+            sys.exit(f"Unknown condition(s) {sorted(unknown)}; choose from {cfg['conditions']}")
+        labels = [r for r in labels if r["condition"] in wanted]
     try:
         model = build_model(ev)
     except SetupError as exc:
@@ -84,6 +91,7 @@ def main() -> None:
         "adapter": ev["adapter"],
         "prompt_variant": variant,
         "dataset_images": len(labels),
+        "conditions": args.conditions or "all",
         "seed": cfg["seed"],
         "run_at": datetime.now().astimezone().isoformat(timespec="seconds"),
     }

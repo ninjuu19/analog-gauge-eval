@@ -147,7 +147,7 @@ def write_report(preds: list[dict[str, Any]], meta: dict[str, Any], tol_pct: flo
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", type=Path, default=ROOT / "config.json")
-    parser.add_argument("--adapter", choices=["mock", "anthropic", "ollama"])
+    parser.add_argument("--adapter", choices=["mock", "anthropic", "ollama", "gemini"])
     parser.add_argument("--model")
     parser.add_argument("--tolerance-pct", type=float, default=2.0)
     parser.add_argument("--fresh", action="store_true")
