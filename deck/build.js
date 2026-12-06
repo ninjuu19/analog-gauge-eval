@@ -148,34 +148,37 @@ function numDot(s, n, x, y, color) {
     x: 5.05, y: y2 + 0.05, w: 4.45, h: 1.1, fontSize: 12.5, color: INK, margin: 0, valign: "middle", isTextBox: true });
 }
 
-// 6. Mock-up: what the pipeline produces
+// 6. Mock-up: what the pipeline produces (synthetic pair + two real failures)
 {
   const s = content("What the pipeline produces");
-  const imgs = [["dial_0003_clean.png", "clean"], ["dial_0003_blur.png", "blur"], ["dial_0003_perspective.png", "perspective"], ["dial_0003_counterweight.png", "counterweight"]];
-  imgs.forEach(([f, l], i) => {
-    const c = i % 2, r = Math.floor(i / 2);
-    const x = 0.6 + c * 1.85, y = 1.35 + r * 1.88;
-    s.addImage({ path: A(f), x, y, w: 1.6, h: 1.6, altText: `Synthetic dial, ${l} condition` });
-    s.addText(l, { x, y: y + 1.6, w: 1.6, h: 0.22, align: "center", fontSize: 10.5, color: MUTED, margin: 0, isTextBox: true });
+  const W = 1.95, Y = 1.3;
+  const tiles = [
+    ["dial_0003_clean.png", "Synthetic, clean", "true 19", NAVY],
+    ["dial_0003_counterweight.png", "Synthetic, counterweight", "same dial, same 19", NAVY],
+    ["real_02040d6620_sq.jpg", "Real: at rest on 0", "Qwen 0.5 · Gemma 1.5", ORANGE],
+    ["real_1d4247c088_sq.jpg", "Real: 9 psi", "both models: 1.5 (bar scale)", ORANGE],
+  ];
+  tiles.forEach(([f, h, t, c], i) => {
+    const x = 0.5 + i * (W + 0.4) - (i >= 2 ? 0 : 0);
+    s.addImage({ path: A(f), x, y: Y, w: W, h: W, altText: `${h}: ${t}` });
+    s.addText(h, { x, y: Y + W + 0.06, w: W, h: 0.26, fontSize: 12, bold: true, color: c, margin: 0, isTextBox: true });
+    s.addText(t, { x, y: Y + W + 0.31, w: W, h: 0.24, fontSize: 10.5, color: INK, margin: 0, isTextBox: true });
   });
-  s.addText("Same dial, same reading: only one thing changes per image", { x: 0.5, y: 5.12, w: 3.9, h: 0.25, fontSize: 10, italic: true, color: MUTED, margin: 0, isTextBox: true });
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 4.7, y: 1.35, w: 4.8, h: 3.95, rectRadius: 0.08, fill: { color: "1B1F24" }, line: { color: "1B1F24" } });
-  const L = (t, c) => ({ text: t, options: { color: c || "D8DEE6", breakLine: true } });
+  s.addText("Photos: Amfeli, CC BY 4.0; Famartin, CC BY-SA 4.0 (Wikimedia Commons)", { x: 5.2, y: Y + W + 0.56, w: 4.3, h: 0.2, fontSize: 8, color: MUTED, margin: 0, isTextBox: true });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: 4.2, w: 9.0, h: 1.1, rectRadius: 0.08, fill: { color: "1B1F24" }, line: { color: "1B1F24" } });
+  const L = (t, c, last) => ({ text: t, options: { color: c, breakLine: !last } });
   s.addText([
     L("> python run_pipeline.py --adapter ollama", "8FC3FF"),
-    L("[472/800] dial_0099_counterweight.png", "9AA4AF"),
-    L(`  true=67 pred=15`, "9AA4AF"),
     L(`Overall accuracy (+/-2): ${pct(qb.syn.all, 1)} (472/800)`, "FFFFFF"),
-    L(" "),
     L("> python run_real.py --adapter ollama", "8FC3FF"),
-    L(`Real photos: ${pct(qb.real.acc2, 1)} within ±2% of scale`, "FFFFFF"),
-    L(" "),
+    L(`Real photos: ${pct(qb.real.acc2, 1)} within ±2% of scale (11/84)`, "FFFFFF", true),
+  ], { x: 0.7, y: 4.28, w: 4.5, h: 0.95, fontFace: "Consolas", fontSize: 10, valign: "middle", margin: 0, isTextBox: true });
+  s.addText([
     L("> python compare.py", "8FC3FF"),
     L("Wrote results/comparison.md", "FFFFFF"),
-    L(" "),
     L("> python validate.py", "8FC3FF"),
-    { text: "Mutation score: 23/23", options: { color: "F2A766" } },
-  ], { x: 4.9, y: 1.5, w: 4.45, h: 3.7, fontFace: "Consolas", fontSize: 11, valign: "top", margin: 0, isTextBox: true });
+    L("Mutation score: 23/23", "F2A766", true),
+  ], { x: 5.3, y: 4.28, w: 4.0, h: 0.95, fontFace: "Consolas", fontSize: 10, valign: "middle", margin: 0, isTextBox: true });
 }
 
 // 7. Architecture

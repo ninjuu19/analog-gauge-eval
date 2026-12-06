@@ -24,3 +24,4 @@ results/real/summary.json
 results/real/raw/
 
 deck/node_modules/
+deck/assets/real_*
