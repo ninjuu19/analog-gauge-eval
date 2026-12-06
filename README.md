@@ -202,7 +202,7 @@ Run the unit tests only:
 python -m unittest discover -s tests -v
 ```
 
-Run the full validation (unit tests plus a mutation check that plants 21 deliberate bugs and confirms the tests catch each one):
+Run the full validation (unit tests plus a mutation check that plants 23 deliberate bugs and confirms the tests catch each one):
 
 ```powershell
 python validate.py

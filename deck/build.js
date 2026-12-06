@@ -15,18 +15,29 @@ const TEAM_NAME = process.env.TEAM_NAME || "[Team name]";
 const TEAM_LEAD = process.env.TEAM_LEAD || "[Team leader name]";
 const REPO = "github.com/ninjuu19/analog-gauge-eval";
 
-// ---- palette ----
-const AMBER = "F2A54A";      // the needle: the one accent
-const AMBER_SOFT = "F7C98A";
-const ICE = "8FBCE8";        // secondary data colour
-const STEEL = "3B6E9E";      // tertiary
-const TEXT = "F4F7FB";       // headings and body
-const SUB = "A9BCD0";        // secondary text
-const CARD = "12243A", CARD_LINE = "22405F";
-const HOT = "2A2114", HOT_LINE = "8A5A24"; // amber-tinted panel
-const GREEN = "4FD1A5";
+// ---- palettes (pick with THEME=red|graphite|coral) ----
+const THEMES = {
+  // Editorial: white page, ink text, one "red zone" accent like the danger band on a gauge
+  red: { bg: "bg_02.png", ACC: "C0392B", SEC: "9AA5B1", TER: "5B6875", TEXT: "1B1F24", SUB: "5F6B78", CARD: "F4F5F7", CARD_LINE: "E3E6EA",
+    HOT: "FBEDEB", HOT_LINE: "E8B4AE", GREEN: "1F8A5B", ring: "FFFFFF", grid: "E6E9ED", list: "2B3138",
+    layers: ["1B1F24", "333A43", "4D5560", "E9ECEF"], layerText: ["FFFFFF", "FFFFFF", "FFFFFF", "1B1F24"], layerLine: "D0D5DB",
+    thead: "1B1F24", theadText: "FFFFFF", alt: "FFFFFF", photoFrame: "D9DDE2" },
+  // Graphite: neutral charcoal (not navy), cool slate text, restrained teal accent
+  graphite: { bg: "bg_graphite.png", ACC: "45B5A8", SEC: "8C96A3", TER: "4F5A66", TEXT: "EEF0F3", SUB: "A3ACB7", CARD: "1D2127", CARD_LINE: "2C323A",
+    HOT: "17302D", HOT_LINE: "2F6D66", GREEN: "45B5A8", ring: "15181C", grid: "2A3038", list: "D5DAE0",
+    layers: ["3A434E", "323A44", "2A313A", "22282F"], layerText: ["FFFFFF", "FFFFFF", "FFFFFF", "FFFFFF"], layerLine: "46505C",
+    thead: "121417", theadText: "45B5A8", alt: "181B20", photoFrame: "2C323A" },
+  // Ink & coral: white page, deep ink-blue headings, coral accent that echoes the template's orange
+  coral: { bg: "bg_02.png", ACC: "E4572E", SEC: "7FA7CC", TER: "2F5D8A", TEXT: "0E2A47", SUB: "5A6B7D", CARD: "F3F6F9", CARD_LINE: "E1E7EE",
+    HOT: "FDEEE9", HOT_LINE: "F3B9A6", GREEN: "1F8A5B", ring: "FFFFFF", grid: "E4E9EF", list: "22384F",
+    layers: ["0E2A47", "1F4570", "2F5D8A", "E3EBF3"], layerText: ["FFFFFF", "FFFFFF", "FFFFFF", "0E2A47"], layerLine: "C9D6E3",
+    thead: "0E2A47", theadText: "FFFFFF", alt: "FFFFFF", photoFrame: "D5DEE8" },
+};
+const TH = THEMES[process.env.THEME || "red"];
+const { ACC, SEC, TER, TEXT, SUB, CARD, CARD_LINE, HOT, HOT_LINE, GREEN } = TH;
 const INK = "202729";        // only for the white title slide
 const HEAD = "Segoe UI", BODY = "Segoe UI", LIGHT = "Segoe UI Light";
+const OUTFILE = process.env.OUT || "analog_gauge_eval_deck.pptx";
 
 const get = (m, v) => D.find((r) => r.model === m && r.variant === v);
 const qb = get("Qwen2.5-VL 7B", "baseline"), qh = get("Qwen2.5-VL 7B", "pointer_hint");
@@ -53,14 +64,14 @@ async function main() {
     flag: Fa.FaFlagCheckered, info: Fa.FaInfoCircle,
   };
   const IC = {}, ICD = {};
-  for (const [k, c] of Object.entries(names)) { IC[k] = await icon(c, AMBER); ICD[k] = await icon(c, "1A1206"); }
+  for (const [k, c] of Object.entries(names)) { IC[k] = await icon(c, ACC); ICD[k] = await icon(c, "FFFFFF"); }
   const OK = await icon(Fa.FaCheckCircle, GREEN);
 
   // ---------- helpers ----------
   function slide(eyebrow, headline) {
     const s = pres.addSlide();
-    s.background = { path: A("bg_dark.png") };
-    s.addText(eyebrow.toUpperCase(), { x: 0.5, y: 0.76, w: 9, h: 0.22, fontFace: BODY, fontSize: 9.5, bold: true, color: AMBER, charSpacing: 3, margin: 0, isTextBox: true });
+    s.background = { path: A(TH.bg) };
+    s.addText(eyebrow.toUpperCase(), { x: 0.5, y: 0.76, w: 9, h: 0.22, fontFace: BODY, fontSize: 9.5, bold: true, color: ACC, charSpacing: 3, margin: 0, isTextBox: true });
     s.addText(headline, { x: 0.5, y: 1.0, w: 9, h: 0.48, fontFace: HEAD, fontSize: 21, bold: true, color: TEXT, margin: 0, valign: "top", isTextBox: true });
     return s;
   }
@@ -69,7 +80,7 @@ async function main() {
   }
   // icon in a ring: amber outline, amber glyph; "solid" for highlighted items
   function badge(s, key, x, y, d, solid) {
-    s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: solid ? AMBER : "0E1C2E" }, line: { color: AMBER, width: 1 } });
+    s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: solid ? ACC : TH.ring }, line: { color: ACC, width: 1 } });
     const p = d * 0.27;
     s.addImage({ data: solid ? ICD[key] : IC[key], x: x + p, y: y + p, w: d - 2 * p, h: d - 2 * p });
   }
@@ -105,7 +116,7 @@ async function main() {
       { text: "Plants, labs and ships still run on analog pressure gauges. Vision models are being proposed to read them from a camera, yet no benchmark checks whether they can.", options: { breakLine: true, paraSpaceAfter: 9 } },
       { text: "We built one: a generator of gauge dials with exact readings under controlled conditions, plus 84 hand-checked photos of real gauges. It queries a model, scores every answer and shows where it breaks.", options: {} },
     ], { x: 0.5, y: 1.7, w: 5.2, h: 2.0, fontSize: 12.5, color: SUB, valign: "top", lineSpacingMultiple: 1.08 });
-    T(s, "WHO NEEDS IT", { x: 0.5, y: 3.8, w: 5, h: 0.22, fontSize: 9, bold: true, color: AMBER, charSpacing: 3 });
+    T(s, "WHO NEEDS IT", { x: 0.5, y: 3.8, w: 5, h: 0.22, fontSize: 9, bold: true, color: ACC, charSpacing: 3 });
     [["robot", "Inspection robots and drones"], ["mobile", "Maintenance and safety apps"], ["check", "Teams choosing a model to deploy"]].forEach(([k, t], i) => {
       const y = 4.1 + i * 0.4;
       badge(s, k, 0.5, y, 0.3, false);
@@ -119,7 +130,7 @@ async function main() {
     stats.forEach(([big, small, hot], i) => {
       const y = 1.7 + i * 1.2;
       card(s, 6.1, y, 3.4, 1.06, hot);
-      T(s, big, { x: 6.3, y: y + 0.04, w: 3.0, h: 0.58, fontFace: LIGHT, fontSize: 32, color: hot ? AMBER : TEXT });
+      T(s, big, { x: 6.3, y: y + 0.04, w: 3.0, h: 0.58, fontFace: LIGHT, fontSize: 32, color: hot ? ACC : TEXT });
       T(s, small, { x: 6.3, y: y + 0.6, w: 3.05, h: 0.42, fontSize: 9.5, color: SUB, valign: "top" });
     });
   }
@@ -136,7 +147,7 @@ async function main() {
       const x = 0.5 + i * 3.05, hot = i === 2;
       card(s, x, 1.7, 2.85, 3.58, hot);
       badge(s, k, x + 0.22, 1.9, 0.5, hot);
-      T(s, h, { x: x + 0.22, y: 2.52, w: 2.45, h: 0.56, fontSize: 14, bold: true, color: hot ? AMBER : TEXT, valign: "top" });
+      T(s, h, { x: x + 0.22, y: 2.52, w: 2.45, h: 0.56, fontSize: 14, bold: true, color: hot ? ACC : TEXT, valign: "top" });
       T(s, pts.map((t, j) => ({ text: t, options: { bullet: { indent: 12 }, breakLine: j < pts.length - 1 } })),
         { x: x + 0.22, y: 3.12, w: 2.45, h: 2.05, fontSize: 11.5, color: SUB, valign: "top", paraSpaceAfter: 9 });
     });
@@ -147,10 +158,10 @@ async function main() {
     const s = slide("Key finding", "Vision models read the wrong end of the needle");
     [["real_02040d6620_sq.jpg", "Resting on 0", "Qwen 0.5 · Gemma 1.5"], ["real_1d4247c088_sq.jpg", "Reads 9 psi", "both models: 1.5 (bar scale)"]].forEach(([f, h, t], i) => {
       const x = 0.5 + i * 2.55;
-      s.addShape(pres.shapes.RECTANGLE, { x: x - 0.03, y: 1.67, w: 2.41, h: 2.41, fill: { color: CARD_LINE }, line: { color: CARD_LINE } });
+      s.addShape(pres.shapes.RECTANGLE, { x: x - 0.03, y: 1.67, w: 2.41, h: 2.41, fill: { color: TH.photoFrame }, line: { color: TH.photoFrame } });
       s.addImage({ path: A(f), x, y: 1.7, w: 2.35, h: 2.35, altText: `${h}: ${t}` });
       T(s, h, { x, y: 4.14, w: 2.35, h: 0.28, fontSize: 12.5, bold: true });
-      T(s, t, { x, y: 4.42, w: 2.35, h: 0.26, fontSize: 11, color: AMBER });
+      T(s, t, { x, y: 4.42, w: 2.35, h: 0.26, fontSize: 11, color: ACC });
     });
     T(s, "Photos: Amfeli, CC BY 4.0; Famartin, CC BY-SA 4.0 (Wikimedia Commons)", { x: 0.5, y: 4.8, w: 4.9, h: 0.2, fontSize: 7.5, color: SUB });
     [
@@ -159,7 +170,7 @@ async function main() {
     ].forEach(([b, t, hot], i) => {
       const y = 1.7 + i * 1.6;
       card(s, 5.75, y, 3.75, 1.42, hot);
-      T(s, b, { x: 5.95, y: y + 0.08, w: 3.4, h: 0.64, fontFace: LIGHT, fontSize: 34, color: hot ? AMBER : TEXT });
+      T(s, b, { x: 5.95, y: y + 0.08, w: 3.4, h: 0.64, fontFace: LIGHT, fontSize: 34, color: hot ? ACC : TEXT });
       T(s, t, { x: 5.95, y: y + 0.76, w: 3.4, h: 0.6, fontSize: 10, color: SUB, valign: "top" });
     });
   }
@@ -179,7 +190,7 @@ async function main() {
       const x = 0.5 + c * 4.6, y = 1.7 + r * 1.2;
       card(s, x, y, 4.4, 1.06, hot);
       badge(s, k, x + 0.2, y + 0.25, 0.56, hot);
-      T(s, h, { x: x + 0.95, y: y + 0.13, w: 3.3, h: 0.32, fontSize: 13.5, bold: true, color: hot ? AMBER : TEXT, valign: "middle" });
+      T(s, h, { x: x + 0.95, y: y + 0.13, w: 3.3, h: 0.32, fontSize: 13.5, bold: true, color: hot ? ACC : TEXT, valign: "middle" });
       T(s, t, { x: x + 0.95, y: y + 0.47, w: 3.3, h: 0.55, fontSize: 10.5, color: SUB, valign: "top" });
     });
   }
@@ -190,12 +201,12 @@ async function main() {
     const steps = [["Generate", "Seeded dials, 8 conditions,\nexact true value"], ["Query", "Image + fixed prompt\nto each vision model"],
       ["Score", "±2 units (synthetic)\n±2% of span (real)"], ["Report", "Per-condition tables,\nworst failures, intervals"]];
     const w = 1.85, gap = 0.45, y = 1.82;
-    const arrow = (x, yy, kind) => s.addShape(kind || pres.shapes.RIGHT_ARROW, { x, y: yy, w: kind ? 0.32 : gap - 0.18, h: kind ? 0.46 : 0.3, fill: { color: AMBER }, line: { color: AMBER } });
+    const arrow = (x, yy, kind) => s.addShape(kind || pres.shapes.RIGHT_ARROW, { x, y: yy, w: kind ? 0.32 : gap - 0.18, h: kind ? 0.46 : 0.3, fill: { color: ACC }, line: { color: ACC } });
     steps.forEach(([h, t], i) => {
       const x = 0.5 + i * (w + gap), hot = i === 3;
       card(s, x, y, w, 1.28, hot);
-      T(s, `0${i + 1}`, { x: x + 0.15, y: y + 0.1, w: 0.5, h: 0.2, fontSize: 9, bold: true, color: AMBER, charSpacing: 2 });
-      T(s, h, { x, y: y + 0.28, w, h: 0.34, align: "center", fontSize: 15, bold: true, color: hot ? AMBER : TEXT });
+      T(s, `0${i + 1}`, { x: x + 0.15, y: y + 0.1, w: 0.5, h: 0.2, fontSize: 9, bold: true, color: ACC, charSpacing: 2 });
+      T(s, h, { x, y: y + 0.28, w, h: 0.34, align: "center", fontSize: 15, bold: true, color: hot ? ACC : TEXT });
       T(s, t, { x: x + 0.1, y: y + 0.66, w: w - 0.2, h: 0.56, align: "center", fontSize: 10, color: SUB, valign: "top" });
       if (i < 3) arrow(x + w + 0.09, y + 0.49);
     });
@@ -225,18 +236,18 @@ async function main() {
       ["real_1d4247c088_sq.jpg", "Real: 9 psi", "both models: 1.5 (bar scale)", true],
     ].forEach(([f, h, t, real], i) => {
       const x = 0.5 + i * (W + 0.533);
-      s.addShape(pres.shapes.RECTANGLE, { x: x - 0.03, y: Y - 0.03, w: W + 0.06, h: W + 0.06, fill: { color: CARD_LINE }, line: { color: CARD_LINE } });
+      s.addShape(pres.shapes.RECTANGLE, { x: x - 0.03, y: Y - 0.03, w: W + 0.06, h: W + 0.06, fill: { color: TH.photoFrame }, line: { color: TH.photoFrame } });
       s.addImage({ path: A(f), x, y: Y, w: W, h: W, altText: `${h}: ${t}` });
-      T(s, h, { x, y: Y + W + 0.07, w: W + 0.3, h: 0.25, fontSize: 11.5, bold: true, color: real ? AMBER : TEXT });
+      T(s, h, { x, y: Y + W + 0.07, w: W + 0.3, h: 0.25, fontSize: 11.5, bold: true, color: real ? ACC : TEXT });
       T(s, t, { x, y: Y + W + 0.32, w: W + 0.3, h: 0.22, fontSize: 10, color: SUB });
     });
     T(s, "Photos: Amfeli, CC BY 4.0; Famartin, CC BY-SA 4.0 (Wikimedia Commons)", { x: 5.37, y: Y + W + 0.55, w: 4.13, h: 0.18, fontSize: 7.5, color: SUB });
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: 4.36, w: 9.0, h: 0.94, rectRadius: 0.06, fill: { color: "070F1A" }, line: { color: CARD_LINE, width: 0.75 } });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: 4.36, w: 9.0, h: 0.94, rectRadius: 0.06, fill: { color: "15191F" }, line: { color: "15191F", width: 0.75 } });
     const L = (t, c, last) => ({ text: t, options: { color: c, breakLine: !last } });
-    T(s, [L("> python run_pipeline.py --adapter ollama", ICE), L(`Overall accuracy (+/-2): ${pct(qb.syn.all, 1)} (472/800)`, TEXT),
-      L("> python run_real.py --adapter ollama", ICE), L(`Real photos: ${pct(qb.real.acc2, 1)} within ±2% of scale (11/84)`, TEXT, true)],
+    T(s, [L("> python run_pipeline.py --adapter ollama", "8FBCE8"), L(`Overall accuracy (+/-2): ${pct(qb.syn.all, 1)} (472/800)`, "F4F7FB"),
+      L("> python run_real.py --adapter ollama", "8FBCE8"), L(`Real photos: ${pct(qb.real.acc2, 1)} within ±2% of scale (11/84)`, "F4F7FB", true)],
       { x: 0.7, y: 4.4, w: 4.5, h: 0.86, fontFace: "Consolas", fontSize: 10, valign: "middle" });
-    T(s, [L("> python compare.py", ICE), L("Wrote results/comparison.md", TEXT), L("> python validate.py", ICE), L("Mutation score: 23/23", AMBER, true)],
+    T(s, [L("> python compare.py", "8FBCE8"), L("Wrote results/comparison.md", "F4F7FB"), L("> python validate.py", "8FBCE8"), L("Mutation score: 23/23", "F2B07A", true)],
       { x: 5.37, y: 4.4, w: 4.0, h: 0.86, fontFace: "Consolas", fontSize: 10, valign: "middle" });
   }
 
@@ -244,20 +255,20 @@ async function main() {
   {
     const s = slide("Architecture", "Four layers, each one swappable");
     [
-      ["Run scripts", "run_pipeline.py  ·  run_real.py  ·  compare.py  ·  fetch_real_photos.py", "2B5A88"],
-      ["Evaluation", "evaluate.py (retries, cache, raw log)  ·  scoring.py  ·  report.py", "234B73"],
-      ["Model adapters", "models.py: Ollama (local)  ·  Gemini  ·  Claude  ·  Mock", "1C3C5E"],
-      ["Data", "dial.py · conditions.py · dataset.py (seeded)  ·  data/real/labels.csv", "152E49"],
-    ].forEach(([h, t, fill], i) => {
+      ["Run scripts", "run_pipeline.py  ·  run_real.py  ·  compare.py  ·  fetch_real_photos.py", 0],
+      ["Evaluation", "evaluate.py (retries, cache, raw log)  ·  scoring.py  ·  report.py", 1],
+      ["Model adapters", "models.py: Ollama (local)  ·  Gemini  ·  Claude  ·  Mock", 2],
+      ["Data", "dial.py · conditions.py · dataset.py (seeded)  ·  data/real/labels.csv", 3],
+    ].forEach(([h, t, k], i) => {
       const y = 1.7 + i * 0.8;
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y, w: 6.6, h: 0.66, rectRadius: 0.05, fill: { color: fill }, line: { color: "3A6C9C", width: 0.5 } });
-      T(s, h, { x: 0.72, y, w: 1.7, h: 0.66, fontSize: 13, bold: true, valign: "middle" });
-      T(s, t, { x: 2.4, y, w: 4.6, h: 0.66, fontSize: 10, color: "D3E1EE", valign: "middle" });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y, w: 6.6, h: 0.66, rectRadius: 0.05, fill: { color: TH.layers[k] }, line: { color: TH.layerLine, width: 0.5 } });
+      T(s, h, { x: 0.72, y, w: 1.7, h: 0.66, fontSize: 13, bold: true, color: TH.layerText[k], valign: "middle" });
+      T(s, t, { x: 2.4, y, w: 4.6, h: 0.66, fontSize: 10, color: TH.layerText[k], valign: "middle" });
     });
     card(s, 7.35, 1.7, 2.15, 3.06, true);
     badge(s, "shield", 7.55, 1.88, 0.5, true);
     T(s, [
-      { text: "Quality", options: { bold: true, fontSize: 13.5, color: AMBER, breakLine: true } },
+      { text: "Quality", options: { bold: true, fontSize: 13.5, color: ACC, breakLine: true } },
       { text: "55 unit tests", options: { breakLine: true } },
       { text: "23 planted bugs, all caught", options: { breakLine: true } },
       { text: "Docker: same results on Linux", options: { breakLine: true } },
@@ -275,9 +286,9 @@ async function main() {
       { name: "Synthetic, counterweight", labels, values: models.map((m) => m.syn.counterweight) },
       { name: "Real photos (±2%)", labels, values: models.map((m) => +m.real.acc2.toFixed(1)) },
     ], {
-      ...chartBase, x: 0.4, y: 1.6, w: 5.9, h: 3.72, barDir: "col", barGapWidthPct: 60, chartColors: [ICE, STEEL, AMBER],
+      ...chartBase, x: 0.4, y: 1.6, w: 5.9, h: 3.72, barDir: "col", barGapWidthPct: 60, chartColors: [SEC, TER, ACC],
       dataLabelPosition: "outEnd", dataLabelFontSize: 10, valAxisLabelFormatCode: '0"%"', valAxisLabelFontSize: 9, catAxisLabelFontSize: 11,
-      valGridLine: { color: "1E3651", size: 0.5 },
+      valGridLine: { color: TH.grid, size: 0.5 },
     });
     [
       ["Counterweight needle", `Same dial, same reading, only the needle shape changes: Qwen falls from ${pct(qb.syn.clean)} to ${pct(qb.syn.counterweight)}.`, true],
@@ -286,7 +297,7 @@ async function main() {
     ].forEach(([h, t, hot], i) => {
       const y = 1.7 + i * 1.2;
       card(s, 6.55, y, 2.95, 1.06, hot);
-      T(s, h, { x: 6.72, y: y + 0.09, w: 2.65, h: 0.3, fontSize: 12.5, bold: true, color: hot ? AMBER : TEXT });
+      T(s, h, { x: 6.72, y: y + 0.09, w: 2.65, h: 0.3, fontSize: 12.5, bold: true, color: hot ? ACC : TEXT });
       T(s, t, { x: 6.72, y: y + 0.41, w: 2.65, h: 0.62, fontSize: 9.5, color: SUB, valign: "top" });
     });
   }
@@ -300,7 +311,7 @@ async function main() {
       { name: "Qwen2.5-VL 7B, baseline prompt", labels: nice, values: conds.map((c) => qb.syn[c]) },
       { name: "Same model, pointer_hint prompt", labels: nice, values: conds.map((c) => qh.syn[c]) },
     ], {
-      ...chartBase, x: 0.4, y: 1.6, w: 6.1, h: 3.72, barDir: "bar", barGapWidthPct: 45, chartColors: [ICE, AMBER],
+      ...chartBase, x: 0.4, y: 1.6, w: 6.1, h: 3.72, barDir: "bar", barGapWidthPct: 45, chartColors: [SEC, ACC],
       catAxisOrientation: "maxMin", valAxisHidden: true, dataLabelPosition: "outEnd", dataLabelFontSize: 9, catAxisLabelFontSize: 10,
       valGridLine: { style: "none" },
     });
@@ -311,7 +322,7 @@ async function main() {
     ].forEach(([h, t, hot], i) => {
       const y = 1.7 + i * 1.2;
       card(s, 6.75, y, 2.75, 1.06, hot);
-      T(s, h, { x: 6.92, y: y + 0.09, w: 2.45, h: 0.3, fontSize: 12.5, bold: true, color: hot ? AMBER : TEXT });
+      T(s, h, { x: 6.92, y: y + 0.09, w: 2.45, h: 0.3, fontSize: 12.5, bold: true, color: hot ? ACC : TEXT });
       T(s, t, { x: 6.92, y: y + 0.41, w: 2.45, h: 0.62, fontSize: 9.5, color: SUB, valign: "top" });
     });
   }
@@ -326,9 +337,9 @@ async function main() {
       const x = 0.5 + i * 4.6;
       card(s, x, 1.7, 4.4, 3.58, hot);
       badge(s, k, x + 0.25, 1.9, 0.5, hot);
-      T(s, h, { x: x + 0.9, y: 1.9, w: 3.3, h: 0.5, fontSize: 15, bold: true, color: hot ? AMBER : TEXT, valign: "middle" });
+      T(s, h, { x: x + 0.9, y: 1.9, w: 3.3, h: 0.5, fontSize: 15, bold: true, color: hot ? ACC : TEXT, valign: "middle" });
       T(s, pts.map((t, j) => ({ text: t, options: { bullet: { indent: 12 }, breakLine: j < pts.length - 1 } })),
-        { x: x + 0.25, y: 2.68, w: 3.95, h: 2.45, fontSize: 13, color: "D3E1EE", valign: "top", paraSpaceAfter: 15 });
+        { x: x + 0.25, y: 2.68, w: 3.95, h: 2.45, fontSize: 13, color: TH.list, valign: "top", paraSpaceAfter: 15 });
     });
   }
 
@@ -345,7 +356,7 @@ async function main() {
       const x = 0.5 + c * 4.6, y = 1.7 + r * 0.9;
       card(s, x, y, 4.4, 0.78, hot);
       badge(s, k, x + 0.17, y + 0.14, 0.5, hot);
-      T(s, h, { x: x + 0.85, y: y + 0.09, w: 3.45, h: 0.32, fontSize: 13, bold: true, color: hot ? AMBER : TEXT });
+      T(s, h, { x: x + 0.85, y: y + 0.09, w: 3.45, h: 0.32, fontSize: 13, bold: true, color: hot ? ACC : TEXT });
       T(s, t, { x: x + 0.85, y: y + 0.41, w: 3.45, h: 0.3, fontSize: 10, color: SUB });
     });
   }
@@ -354,7 +365,7 @@ async function main() {
   {
     const s = slide("Estimated implementation cost", "Runs end to end for $0");
     card(s, 0.5, 1.7, 3.3, 3.58, true);
-    T(s, "$0", { x: 0.5, y: 2.0, w: 3.3, h: 1.4, align: "center", fontFace: LIGHT, fontSize: 88, color: AMBER });
+    T(s, "$0", { x: 0.5, y: 2.0, w: 3.3, h: 1.4, align: "center", fontFace: LIGHT, fontSize: 88, color: ACC });
     T(s, "to run the whole benchmark", { x: 0.5, y: 3.5, w: 3.3, h: 0.4, align: "center", fontSize: 13, color: SUB });
     [
       ["server", "Open models run locally", "Ollama on a laptop GPU: about 1.5 to 2 hours per model for 800 images."],
@@ -379,10 +390,10 @@ async function main() {
       ["Technical explanation", "TECHNICAL.md: design decisions, assumptions, reused components, model choices, limitations, findings"],
       ["Walkthrough demo", "Video of the pipeline end to end: generate, query, score, compare, validate"],
     ];
-    const head = (t) => ({ text: t, options: { bold: true, color: AMBER, fill: { color: "0B1828" }, fontSize: 10.5, charSpacing: 1 } });
+    const head = (t) => ({ text: t, options: { bold: true, color: TH.theadText, fill: { color: TH.thead }, fontSize: 10.5, charSpacing: 1 } });
     const rowH = 0.6, tY = 1.7;
     s.addTable([[head(""), head("DELIVERABLE"), head("WHERE IT IS")]].concat(rows.map(([a, b], i) => {
-      const fill = { color: i % 2 ? "0F1F33" : CARD };
+      const fill = { color: i % 2 ? TH.alt : CARD };
       return [{ text: "", options: { fill } }, { text: a, options: { bold: true, color: TEXT, fill } }, { text: b, options: { color: SUB, fill } }];
     })), { x: 0.5, y: tY, w: 9.0, colW: [0.5, 2.2, 6.3], fontSize: 10.5, fontFace: BODY, border: { type: "solid", pt: 0.5, color: CARD_LINE }, rowH: [0.4].concat(rows.map(() => rowH)), valign: "middle", margin: [0.03, 0.1, 0.03, 0.1] });
     rows.forEach((_, i) => s.addImage({ data: OK, x: 0.62, y: tY + 0.4 + i * rowH + (rowH - 0.26) / 2, w: 0.26, h: 0.26 }));
@@ -391,7 +402,7 @@ async function main() {
   // 15. Thank you
   pres.addSlide().background = { path: A("bg_11.png") };
 
-  const out = path.join(__dirname, "analog_gauge_eval_deck.pptx");
+  const out = path.join(__dirname, OUTFILE);
   await pres.writeFile({ fileName: out });
   console.log("Wrote", out);
 }
