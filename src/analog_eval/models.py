@@ -344,7 +344,7 @@ def build_model(eval_cfg: dict[str, Any]) -> VisionModel:
     adapter = eval_cfg["adapter"]
     sub = eval_cfg.get(adapter, {})
     if adapter == "mock":
-        return MockModel()
+        return MockModel(float(sub.get("answer", 50)))
     if adapter == "anthropic":
         return AnthropicModel(
             model=sub["model"],

@@ -131,7 +131,7 @@ The SDK's own retries are turned off, so the attempt count in the logs is exact.
 
 Run `python validate.py`. It writes its evidence to `results/validation/`:
 
-- `unit_tests.log`: the full unit test output (55 tests).
+- `unit_tests.log`: the full unit test output (65 tests).
 - `mutation_report.md` / `.json`: the mutation check.
 
 Key tests:
@@ -146,7 +146,7 @@ Key tests:
 - Real-photo labels: only usable rows load, an inverted scale is rejected, the prompt names the unit; error is a percentage of span, not of the maximum (a 10–35 inHg gauge catches the difference).
 - The comparison table joins synthetic and real runs by name and shows "-" where a run is missing. Mock runs are left out of it. Each headline accuracy carries a 95% Wilson interval (checked against a hand-computed value; the Wilson form is used because the plain normal approximation gives a zero-width interval at 0%, which several real-photo groups hit).
 
-**Mutation testing.** `validate.py` plants 23 deliberate bugs, one at a time, in a temporary copy of the code and reruns the tests. Examples: needle drawn 3 units off its label, scale reversed, label off by one, unparsed replies scored as correct, tolerance boundary wrong, perspective tilt reversed, truncated Ollama replies scored as complete, counterweight wedge drawn on the pointer side, real-photo error divided by the maximum instead of the span, confidence interval computed with the plain normal approximation, a daily-quota error retried instead of stopping the run. A mutant is killed if any test fails. Current result: **23 / 23 killed**, both on Windows and inside the Docker image (Linux). The first version of the value-range test sampled only 50 seeds and would have missed the "100 can never be drawn" bug. It now samples 3000 seeds and also checks that 0 and 100 both occur. When the real-photo and comparison tests were added, the mutation copy did not include `run_real.py` and `compare.py`, so those tests would have failed to import in every mutant and made every mutant look killed. The copy now includes them.
+**Mutation testing.** `validate.py` plants 26 deliberate bugs, one at a time, in a temporary copy of the code and reruns the tests. Examples: needle drawn 3 units off its label, scale reversed, label off by one, unparsed replies scored as correct, tolerance boundary wrong, perspective tilt reversed, truncated Ollama replies scored as complete, counterweight wedge drawn on the pointer side, real-photo error divided by the maximum instead of the span, confidence interval computed with the plain normal approximation, a daily-quota error retried instead of stopping the run, the live `read_one.py` demo scoring a real photo in units, the pipeline widening its tolerance or ignoring its reply cache. A mutant is killed if any test fails. Current result: **26 / 26 killed** on Windows; the earlier 23-mutant set was also 23 / 23 inside the Docker image (Linux). The first version of the value-range test sampled only 50 seeds and would have missed the "100 can never be drawn" bug. It now samples 3000 seeds and also checks that 0 and 100 both occur. When the real-photo and comparison tests were added, the mutation copy did not include `run_real.py` and `compare.py`, so those tests would have failed to import in every mutant and made every mutant look killed. The copy now includes them.
 
 **Manual fixes:**
 

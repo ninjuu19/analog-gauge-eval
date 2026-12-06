@@ -1,6 +1,10 @@
 test_no_runs (test_compare.CompareTests.test_no_runs) ... ok
 test_runs_from_both_datasets_are_joined_by_name (test_compare.CompareTests.test_runs_from_both_datasets_are_joined_by_name) ... ok
 test_wilson_interval (test_compare.CompareTests.test_wilson_interval) ... ok
+test_reported_accuracy_matches_the_labels (test_end_to_end.PipelineEndToEndTests.test_reported_accuracy_matches_the_labels) ... ok
+test_run_succeeds_and_writes_every_output (test_end_to_end.PipelineEndToEndTests.test_run_succeeds_and_writes_every_output) ... ok
+test_second_run_reuses_cached_replies (test_end_to_end.PipelineEndToEndTests.test_second_run_reuses_cached_replies) ... ok
+test_unknown_condition_is_refused (test_end_to_end.PipelineEndToEndTests.test_unknown_condition_is_refused) ... ok
 test_clean_is_unchanged (test_generator.ConditionTests.test_clean_is_unchanged) ... ok
 test_every_condition_keeps_size_and_mode (test_generator.ConditionTests.test_every_condition_keeps_size_and_mode) ... ok
 test_every_other_condition_changes_the_image (test_generator.ConditionTests.test_every_other_condition_changes_the_image) ... ok
@@ -40,6 +44,12 @@ test_rejected_key_stops_run (test_openai_compat.OpenAICompatTests.test_rejected_
 test_request_format_and_reply (test_openai_compat.OpenAICompatTests.test_request_format_and_reply) ... ok
 test_server_error_retryable_bad_request_permanent (test_openai_compat.OpenAICompatTests.test_server_error_retryable_bad_request_permanent) ... ok
 test_truncated_reply_reports_stop_reason (test_openai_compat.OpenAICompatTests.test_truncated_reply_reports_stop_reason) ... ok
+test_cli_with_mock_model_end_to_end (test_read_one.ReadOneTests.test_cli_with_mock_model_end_to_end) ... ok
+test_lookup_finds_real_and_synthetic_and_skips_unusable (test_read_one.ReadOneTests.test_lookup_finds_real_and_synthetic_and_skips_unusable) ... ok
+test_real_photo_gets_the_real_photo_prompt (test_read_one.ReadOneTests.test_real_photo_gets_the_real_photo_prompt) ... ok
+test_real_photo_scored_as_percent_of_span_like_run_real (test_read_one.ReadOneTests.test_real_photo_scored_as_percent_of_span_like_run_real) ... ok
+test_span_not_max_is_the_denominator (test_read_one.ReadOneTests.test_span_not_max_is_the_denominator) ... ok
+test_synthetic_scored_in_units_like_the_pipeline (test_read_one.ReadOneTests.test_synthetic_scored_in_units_like_the_pipeline) ... ok
 test_reports_photos_not_downloaded (test_real.MissingPhotoTests.test_reports_photos_not_downloaded) ... ok
 test_error_is_percent_of_span_not_of_max (test_real.PercentScoringTests.test_error_is_percent_of_span_not_of_max) ... ok
 test_group_stats (test_real.PercentScoringTests.test_group_stats) ... ok
@@ -59,6 +69,6 @@ test_missing_credentials_stops_the_run (test_scoring.StopReasonAndCredentialsTes
 test_refusal_is_recorded_as_error (test_scoring.StopReasonAndCredentialsTests.test_refusal_is_recorded_as_error) ... ok
 
 ----------------------------------------------------------------------
-Ran 55 tests in 7.240s
+Ran 65 tests in 6.432s
 
 OK

@@ -53,7 +53,7 @@
       "new": "< tolerance - 1e-9",
       "bug": "A reading exactly at the tolerance boundary is scored as wrong.",
       "status": "killed",
-      "detail": "test_tolerance_boundary"
+      "detail": "test_reported_accuracy_matches_the_labels, test_cli_with_mock_model_end_to_end, test_tolerance_boundary"
     },
     {
       "name": "none_counts_correct",
@@ -71,7 +71,7 @@
       "new": "\"accuracy\": _ratio(correct, n + 1)",
       "bug": "Reported accuracy is computed over the wrong number of images.",
       "status": "killed",
-      "detail": "test_summary_overall_and_per_condition"
+      "detail": "test_reported_accuracy_matches_the_labels, test_summary_overall_and_per_condition"
     },
     {
       "name": "worst_failures_reversed",
@@ -170,7 +170,7 @@
       "new": "span = r[\"scale_max\"]",
       "bug": "Real-photo error divided by the scale maximum, not the span (wrong for gauges not starting at 0).",
       "status": "killed",
-      "detail": "test_error_is_percent_of_span_not_of_max"
+      "detail": "test_span_not_max_is_the_denominator, test_error_is_percent_of_span_not_of_max"
     },
     {
       "name": "real_unusable_rows_scored",
@@ -179,7 +179,7 @@
       "new": "if r[\"usable\"] != \"maybe\"]",
       "bug": "Photos marked unusable are loaded and scored.",
       "status": "killed",
-      "detail": "test_only_usable_rows_are_loaded_and_prompt_names_the_unit"
+      "detail": "test_cli_with_mock_model_end_to_end, test_lookup_finds_real_and_synthetic_and_skips_unusable, test_real_photo_gets_the_real_photo_prompt, test_real_photo_scored_as_percent_of_span_like_run_real"
     },
     {
       "name": "wilson_normal_approximation",
@@ -207,6 +207,33 @@
       "bug": "Calls are not spaced out, so a free tier's per-minute limit is hit.",
       "status": "killed",
       "detail": "test_calls_are_spaced_for_rate_limits"
+    },
+    {
+      "name": "read_one_real_scored_in_units",
+      "file": "read_one.py",
+      "old": "return {**r, \"real\": True}",
+      "new": "return {**r, \"real\": False}",
+      "bug": "The live demo scores a real photo in raw units instead of % of the gauge's span.",
+      "status": "killed",
+      "detail": "test_lookup_finds_real_and_synthetic_and_skips_unusable, test_real_photo_scored_as_percent_of_span_like_run_real"
+    },
+    {
+      "name": "pipeline_tolerance_widened",
+      "file": "run_pipeline.py",
+      "old": "tolerance = float(ev[\"tolerance\"])",
+      "new": "tolerance = float(ev[\"tolerance\"]) * 5",
+      "bug": "The full pipeline scores with a looser tolerance than the config states.",
+      "status": "killed",
+      "detail": "test_reported_accuracy_matches_the_labels"
+    },
+    {
+      "name": "pipeline_cache_ignored",
+      "file": "run_pipeline.py",
+      "old": "fresh=args.fresh,",
+      "new": "fresh=True,",
+      "bug": "Every run re-queries the model and appends duplicate raw replies.",
+      "status": "killed",
+      "detail": "test_second_run_reuses_cached_replies"
     }
   ]
 }

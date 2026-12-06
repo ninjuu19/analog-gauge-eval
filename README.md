@@ -126,7 +126,7 @@ Real gauges have different ranges, so the error is scored as a percentage of eac
 python read_one.py data/real/images/real_1d4247c088.jpg --adapter ollama
 ```
 
-Sends one image to the model with the same prompt and parser as the pipeline, and scores the answer if the image has a label. `demo.ps1` walks through the whole project step by step (used for the demo video).
+Sends one image to the model with the same prompt, parser and scoring functions as the pipeline (real photos as % of span via `run_real.score`, synthetic dials via `scoring.is_correct`), and scores the answer if the image has a label. Tested in `tests/test_read_one.py`. `demo.ps1` walks through the whole project step by step (used for the demo video).
 
 ## Compare runs
 
@@ -210,7 +210,7 @@ Run the unit tests only:
 python -m unittest discover -s tests -v
 ```
 
-Run the full validation (unit tests plus a mutation check that plants 23 deliberate bugs and confirms the tests catch each one):
+Run the full validation (unit tests plus a mutation check that plants 26 deliberate bugs and confirms the tests catch each one):
 
 ```powershell
 python validate.py

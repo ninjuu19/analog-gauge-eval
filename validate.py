@@ -180,6 +180,24 @@ MUTANTS = [
         "wait = 0.0",
         "Calls are not spaced out, so a free tier's per-minute limit is hit.",
     ),
+    Mutant(
+        "read_one_real_scored_in_units", "read_one.py",
+        'return {**r, "real": True}',
+        'return {**r, "real": False}',
+        "The live demo scores a real photo in raw units instead of % of the gauge's span.",
+    ),
+    Mutant(
+        "pipeline_tolerance_widened", "run_pipeline.py",
+        'tolerance = float(ev["tolerance"])',
+        'tolerance = float(ev["tolerance"]) * 5',
+        "The full pipeline scores with a looser tolerance than the config states.",
+    ),
+    Mutant(
+        "pipeline_cache_ignored", "run_pipeline.py",
+        "fresh=args.fresh,",
+        "fresh=True,",
+        "Every run re-queries the model and appends duplicate raw replies.",
+    ),
 ]
 
 
@@ -194,7 +212,8 @@ def copy_project(dest: Path) -> None:
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
     shutil.copytree(ROOT / "src", dest / "src", ignore=ignore)
     shutil.copytree(ROOT / "tests", dest / "tests", ignore=ignore)
-    for script in ("run_real.py", "compare.py"):  # imported by tests/test_real.py and test_compare.py
+    # imported or run by the tests (test_real, test_compare, test_read_one, test_end_to_end)
+    for script in ("run_real.py", "compare.py", "read_one.py", "run_pipeline.py", "config.json"):
         shutil.copy2(ROOT / script, dest / script)
 
 

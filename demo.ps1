@@ -70,7 +70,7 @@ Run "python compare.py"
 Wait-Next
 
 # 5. Proof the numbers are right
-Show-Step 5 "Can the numbers be trusted?" @("55 unit tests, then the mutation check: 23 planted bugs, each must be caught.")
+Show-Step 5 "Can the numbers be trusted?" @("65 unit tests, then the mutation check: 26 planted bugs, each must be caught.")
 Run "python -m unittest discover -s tests"
 Write-Host ""
 Write-Host "  Mutation check (python validate.py, about 3 minutes; saved report):" -ForegroundColor Cyan
