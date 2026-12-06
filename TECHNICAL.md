@@ -166,7 +166,7 @@ No generated outputs or model replies are hand-edited.
 - **Small real set.** 84 usable photos, mostly from museums and wiki articles, and 48 of them read 0 (unpressurised gauges on display). One photo changes the real accuracy by 1.2 points; the 95% intervals in `results/comparison.md` are about ±7 points wide. Labels were made by one annotator and all checked by one person. There is no second independent labelling.
 - One dial design family, one scale range, integer values.
 - **Fonts.** The dial uses Arial on Windows and DejaVu Sans on Linux and in Docker. The true values and condition parameters are identical across platforms because they come from the seed, but the pixels differ slightly by font.
-- Two prompt variants and two small open models (Qwen2.5-VL 7B, Gemma 3 4B) are compared; run-to-run variance is not measured (temperature 0, one call per image). Large hosted models are not tested; the Claude adapter is built and tested but was not run.
+- Two prompt variants and two small open models (Qwen2.5-VL 7B, Gemma 3 4B) are compared; run-to-run variance is not measured (temperature 0, one call per image). Large hosted models are not tested. The Claude and Gemini adapters are built and tested against stub servers; a Gemini run was started but the free tier stops at 20 requests per day, so it is not reported.
 
 ## 9. Reused components and tools
 

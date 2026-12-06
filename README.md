@@ -74,6 +74,17 @@ $env:ANTHROPIC_API_KEY = "your-key-here"
 
 The default model is `claude-opus-5-5` at effort `high`. Thinking is always on for this model and counts against `max_tokens`, which is why `max_tokens` is 16000 even though the answer is one number. Refusal fallbacks to another model are deliberately off, so every scored answer comes from the model named in the report. A refusal is recorded as an error for that image.
 
+### Gemini (optional)
+
+Get a key from Google AI Studio and set it, then use `--adapter gemini` (model in `config.json`, default `gemini-3.8-flash`):
+
+```powershell
+$env:GEMINI_API_KEY = "your-key-here"
+python run_real.py --adapter gemini
+```
+
+The free tier allows only about 20 requests per day per model. When the daily quota is reached the run stops with a message, and the next run resumes from the cached replies. `--conditions clean,counterweight` on `run_pipeline.py` limits a synthetic run to the conditions that matter most.
+
 ## Run the full pipeline
 
 ```powershell

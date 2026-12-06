@@ -273,7 +273,7 @@ function numDot(s, n, x, y, color) {
     ["Python 3.13", "whole pipeline, standard library HTTP"],
     ["Pillow + NumPy", "dial rendering and image conditions"],
     ["Ollama", "local Qwen2.5-VL 7B and Gemma 3 4B"],
-    ["Gemini API", "OpenAI-compatible endpoint, free tier"],
+    ["Hosted-model adapters", "Gemini (OpenAI-compatible) and Claude, keys from env vars"],
     ["unittest + mutation testing", "55 tests, 23 planted bugs"],
     ["Docker", "same build and results on Linux"],
     ["Wikimedia Commons API", "real gauge photos with licences"],
@@ -296,7 +296,7 @@ function numDot(s, n, x, y, color) {
   s.addText("to run the whole benchmark", { x: 0.5, y: 3.25, w: 3.3, h: 0.4, align: "center", fontSize: 14, color: INK, margin: 0, isTextBox: true });
   const items = [
     ["Open models run locally", "Ollama on a laptop GPU: about 1.5 to 2 hours per model for 800 images."],
-    ["Hosted model on a free tier", "Gemini through Google AI Studio's free quota; the run resumes if a daily limit is hit."],
+    ["No paid APIs needed", "Both models tested are open and free. Adapters for hosted models (Gemini, Claude) are ready but optional."],
     ["Open-source tooling only", "Python, Pillow, NumPy, Docker. Real photos are free-licensed from Wikimedia Commons."],
     ["Cheap to extend", "A new model is one adapter class; cached replies mean reruns cost nothing."],
   ];
