@@ -306,8 +306,9 @@ class OpenAICompatModel(VisionModel):
                 raise SetupError(f"{self.name}: model not found (HTTP 404): {detail}") from exc
             if exc.code == 429 and ("PerDay" in detail or "per day" in detail.lower()):
                 raise SetupError(f"{self.name}: daily quota reached; rerun later to resume. {detail}") from exc
-            if exc.code == 429:
-                # Per-minute limit: wait it out here, since the caller's backoff is seconds.
+            if exc.code in (429, 503):
+                # Per-minute limit or "model overloaded": wait it out here, since the
+                # caller's backoff is only seconds.
                 try:
                     wait = float(exc.headers.get("Retry-After") or 20)
                 except ValueError:

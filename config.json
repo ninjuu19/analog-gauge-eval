@@ -36,7 +36,7 @@
       "pointer_hint": "This image shows a round analog meter dial. The needle's pointer is its long, thin end; ignore any short, wide counterweight on the opposite side of the hub. Find the numbered marks on either side of the pointer tip, then count the small tick marks between them to get the exact value. Reply with only the number it points to. No units, no words."
     },
     "tolerance": 2,
-    "max_retries": 3,
+    "max_retries": 5,
     "retry_backoff_s": 2.0,
     "worst_k": 15,
     "results_dir": "results",

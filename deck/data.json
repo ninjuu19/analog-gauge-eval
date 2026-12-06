@@ -1,0 +1,94 @@
+[
+ {
+  "model": "Qwen2.5-VL 7B",
+  "variant": "baseline",
+  "syn": {
+   "all": 59.0,
+   "clean": 67.0,
+   "glare": 67.0,
+   "blur": 51.0,
+   "rotation": 63.0,
+   "perspective": 62.0,
+   "low_light": 60.0,
+   "low_contrast": 64.0,
+   "counterweight": 38.0,
+   "_n": 800
+  },
+  "real": {
+   "acc2": 13.095238095238095,
+   "acc5": 20.238095238095237,
+   "zeros": 48,
+   "zero_ok": 4,
+   "n": 84
+  }
+ },
+ {
+  "model": "Qwen2.5-VL 7B",
+  "variant": "pointer_hint",
+  "syn": {
+   "all": 38.8,
+   "clean": 42.0,
+   "glare": 42.0,
+   "blur": 29.0,
+   "rotation": 49.0,
+   "perspective": 46.0,
+   "low_light": 37.0,
+   "low_contrast": 36.0,
+   "counterweight": 29.0,
+   "_n": 800
+  },
+  "real": {
+   "acc2": 9.523809523809524,
+   "acc5": 19.047619047619047,
+   "zeros": 48,
+   "zero_ok": 2,
+   "n": 84
+  }
+ },
+ {
+  "model": "Gemma 3 4B",
+  "variant": "baseline",
+  "syn": {
+   "all": 29.0,
+   "clean": 31.0,
+   "glare": 31.0,
+   "blur": 22.0,
+   "rotation": 30.0,
+   "perspective": 30.0,
+   "low_light": 28.0,
+   "low_contrast": 33.0,
+   "counterweight": 27.0,
+   "_n": 800
+  },
+  "real": {
+   "acc2": 4.761904761904762,
+   "acc5": 7.142857142857143,
+   "zeros": 48,
+   "zero_ok": 0,
+   "n": 84
+  }
+ },
+ {
+  "model": "Gemma 3 4B",
+  "variant": "pointer_hint",
+  "syn": {
+   "all": 32.4,
+   "clean": 35.0,
+   "glare": 36.0,
+   "blur": 22.0,
+   "rotation": 39.0,
+   "perspective": 33.0,
+   "low_light": 30.0,
+   "low_contrast": 36.0,
+   "counterweight": 28.0,
+   "_n": 800
+  },
+  "real": {
+   "acc2": 1.1904761904761905,
+   "acc5": 3.5714285714285716,
+   "zeros": 48,
+   "zero_ok": 0,
+   "n": 84
+  }
+ }
+]

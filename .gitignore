@@ -22,3 +22,5 @@ results/real/report.md
 results/real/predictions.csv
 results/real/summary.json
 results/real/raw/
+
+deck/node_modules/
