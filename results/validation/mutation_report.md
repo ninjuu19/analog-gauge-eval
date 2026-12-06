@@ -1,9 +1,9 @@
 # Validation report
 
-- Run at: 2026-12-06T03:40:59+05:30
+- Run at: 2026-12-06T06:27:21+05:30
 - Python: 3.13.9 on win32
-- Unit tests: **PASS** (Ran 44 tests in 4.417s); full log in `unit_tests.log`
-- Mutation score: **20 / 20 mutants killed**
+- Unit tests: **PASS** (Ran 45 tests in 4.578s); full log in `unit_tests.log`
+- Mutation score: **21 / 21 mutants killed**
 
 Each mutant plants one deliberate bug in a copy of the code and reruns the tests.
 "Killed" means at least one test failed, so the tests would catch that bug.
@@ -30,3 +30,4 @@ Each mutant plants one deliberate bug in a copy of the code and reruns the tests
 | counterweight_not_rendered | `src/analog_eval/dataset.py` | The counterweight condition silently reuses the plain needle. | killed | test_counterweight_variant_is_the_same_dial_with_another_needle |
 | real_error_over_max | `run_real.py` | Real-photo error divided by the scale maximum, not the span (wrong for gauges not starting at 0). | killed | test_error_is_percent_of_span_not_of_max |
 | real_unusable_rows_scored | `run_real.py` | Photos marked unusable are loaded and scored. | killed | test_only_usable_rows_are_loaded_and_prompt_names_the_unit |
+| wilson_normal_approximation | `compare.py` | Confidence interval uses the plain normal approximation (too narrow, zero-width at 0%). | killed | test_runs_from_both_datasets_are_joined_by_name, test_wilson_interval |

@@ -12,7 +12,7 @@
     "supersample": 2
   },
   "dataset": {
-    "num_base_dials": 30,
+    "num_base_dials": 100,
     "images_dir": "data/images",
     "labels_path": "data/labels/labels.csv",
     "preview_path": "data/previews/contact_sheet.png",

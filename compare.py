@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -21,6 +22,24 @@ RESULTS = ROOT / "results"
 
 def _pct(x: float | None) -> str:
     return "-" if x is None else f"{x * 100:.1f}%"
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson score interval for k successes out of n (good for small n and rates near 0)."""
+    if n == 0:
+        return 0.0, 0.0
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def _pct_ci(x: float | None, n: int | None) -> str:
+    """Accuracy with its 95% interval, e.g. "65.8% (62–69)"."""
+    if x is None or not n:
+        return _pct(x)
+    lo, hi = wilson(round(x * n), n)
+    return f"{x * 100:.1f}% ({lo * 100:.0f}–{hi * 100:.0f})"
 
 
 def _is_mock(run_name: str) -> bool:
@@ -36,11 +55,13 @@ def load_synthetic(results: Path) -> dict[str, dict]:
             continue
         with report.open(newline="", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
-        runs[report.parent.name] = {
+        run = {
             ("overall" if r["scope"] == "overall" else r["condition"]):
                 (float(r["accuracy_pct"]) / 100 if r["accuracy_pct"] else None)
             for r in rows
         }
+        run["_n"] = {("overall" if r["scope"] == "overall" else r["condition"]): int(r["n"]) for r in rows}
+        runs[report.parent.name] = run
     return runs
 
 
@@ -62,7 +83,7 @@ def build(results: Path = RESULTS) -> str:
     conditions: list[str] = []
     for run in syn.values():
         for k in run:
-            if k != "overall" and k not in conditions:
+            if k not in ("overall", "_n") and k not in conditions:
                 conditions.append(k)
 
     def run_label(name: str) -> str:
@@ -74,6 +95,8 @@ def build(results: Path = RESULTS) -> str:
         "",
         "Each row is one model with one prompt variant. Synthetic accuracy is within ±2 units on a",
         "0–100 dial; real-photo accuracy is within ±2% (and ±5%) of each gauge's full scale.",
+        "Brackets give the 95% confidence interval (Wilson): two runs whose intervals overlap",
+        "heavily are not clearly different.",
         "",
         "## Headline",
         "",
@@ -82,11 +105,13 @@ def build(results: Path = RESULTS) -> str:
     ]
     for name in names:
         s, r = syn.get(name, {}), real.get(name, {})
-        cw = r.get("tag: counterweight_needle", {})
+        sn = s.get("_n", {})
+        ra, cw = r.get("all", {}), r.get("tag: counterweight_needle", {})
         lines.append(
-            f"| {run_label(name)} | {_pct(s.get('overall'))} | {_pct(s.get('counterweight'))} | "
-            f"{_pct(r.get('all', {}).get('accuracy'))} | {_pct(r.get('all', {}).get('within_5pct'))} | "
-            f"{_pct(cw.get('within_5pct'))} |"
+            f"| {run_label(name)} | {_pct_ci(s.get('overall'), sn.get('overall'))} | "
+            f"{_pct_ci(s.get('counterweight'), sn.get('counterweight'))} | "
+            f"{_pct_ci(ra.get('accuracy'), ra.get('n'))} | {_pct_ci(ra.get('within_5pct'), ra.get('n'))} | "
+            f"{_pct_ci(cw.get('within_5pct'), cw.get('n'))} |"
         )
 
     if syn:

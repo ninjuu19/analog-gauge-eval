@@ -9,18 +9,19 @@ It runs on two datasets:
 
 ## Results so far
 
-Two open models through Ollama:
+Two open models through Ollama, on 800 synthetic dials and 84 real photos. Brackets are 95% confidence intervals.
 
 | Model / prompt | Synthetic (±2 units) | Synthetic, counterweight needle | Real photos (±2% of span) | Real photos (±5%) |
 |---|---|---|---|---|
-| Qwen2.5-VL 7B / `baseline` | 65.8% | 50.0% | 12.5% | 20.0% |
-| Qwen2.5-VL 7B / `pointer_hint` | 47.1% | 33.3% | 12.5% | 22.5% |
-| Gemma 3 4B / `baseline` | 30.0% | 26.7% | 10.0% | 12.5% |
-| Gemma 3 4B / `pointer_hint` | 32.1% | 20.0% | 2.5% | 7.5% |
+| Qwen2.5-VL 7B / `baseline` | 59.0% (56–62) | 38.0% (29–48) | 13.1% (7–22) | 20.2% (13–30) |
+| Qwen2.5-VL 7B / `pointer_hint` | 38.8% (35–42) | 29.0% (21–39) | 9.5% (5–18) | 19.0% (12–29) |
+| Gemma 3 4B / `baseline` | 29.0% (26–32) | 27.0% (19–36) | 4.8% (2–12) | 7.1% (3–15) |
+| Gemma 3 4B / `pointer_hint` | 32.4% (29–36) | 28.0% (20–37) | 1.2% (0–6) | 3.6% (1–10) |
 
-- Every Qwen baseline answer is a multiple of 5: it doesn't count minor ticks. Gemma mostly guesses round numbers and reads high.
-- On real gauges both models read the counterweight end of the needle: of 23 gauges at 0, Qwen read one correctly and Gemma none.
-- Explaining the counterweight and asking for tick counting did not help either model on real photos.
+- Every Qwen baseline answer (800/800) is a multiple of 5: it doesn't count minor ticks. Gemma mostly guesses round numbers and reads high.
+- On real gauges both models read the counterweight end of the needle: of 48 gauges at rest on 0, Qwen read 4 correctly and Gemma none.
+- Gauges that are not at 0 are hard too: Qwen gets 7 of 36 within ±2%.
+- Explaining the counterweight and asking for tick counting did not help either model.
 
 Details: [TECHNICAL.md, section 10](TECHNICAL.md#10-findings) and `results/comparison.md`.
 
@@ -190,7 +191,7 @@ Run the unit tests only:
 python -m unittest discover -s tests -v
 ```
 
-Run the full validation (unit tests plus a mutation check that plants 20 deliberate bugs and confirms the tests catch each one):
+Run the full validation (unit tests plus a mutation check that plants 21 deliberate bugs and confirms the tests catch each one):
 
 ```powershell
 python validate.py

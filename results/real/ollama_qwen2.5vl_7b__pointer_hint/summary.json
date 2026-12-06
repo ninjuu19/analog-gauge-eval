@@ -1,18 +1,18 @@
 {
   "all": {
-    "n": 40,
-    "correct": 5,
-    "accuracy": 0.125,
-    "within_5pct": 0.225,
-    "median_error_pct": 45.0,
+    "n": 84,
+    "correct": 8,
+    "accuracy": 0.09523809523809523,
+    "within_5pct": 0.19047619047619047,
+    "median_error_pct": 48.333333333333336,
     "unparsed": 0
   },
   "type: pressure": {
-    "n": 39,
-    "correct": 5,
-    "accuracy": 0.1282051282051282,
-    "within_5pct": 0.20512820512820512,
-    "median_error_pct": 45.0,
+    "n": 83,
+    "correct": 8,
+    "accuracy": 0.0963855421686747,
+    "within_5pct": 0.18072289156626506,
+    "median_error_pct": 48.333333333333336,
     "unparsed": 0
   },
   "type: aviation": {
@@ -24,27 +24,43 @@
     "unparsed": 0
   },
   "tag: counterweight_needle": {
-    "n": 32,
-    "correct": 5,
-    "accuracy": 0.15625,
-    "within_5pct": 0.1875,
-    "median_error_pct": 55.833333333333336,
+    "n": 61,
+    "correct": 6,
+    "accuracy": 0.09836065573770492,
+    "within_5pct": 0.14754098360655737,
+    "median_error_pct": 48.333333333333336,
     "unparsed": 0
   },
   "tag: dual_scale": {
-    "n": 11,
-    "correct": 1,
-    "accuracy": 0.09090909090909091,
-    "within_5pct": 0.18181818181818182,
+    "n": 24,
+    "correct": 2,
+    "accuracy": 0.08333333333333333,
+    "within_5pct": 0.125,
     "median_error_pct": 63.74999999999999,
     "unparsed": 0
   },
   "tag: vintage": {
-    "n": 11,
+    "n": 26,
+    "correct": 2,
+    "accuracy": 0.07692307692307693,
+    "within_5pct": 0.23076923076923078,
+    "median_error_pct": 63.33333333333333,
+    "unparsed": 0
+  },
+  "tag: second_pointer": {
+    "n": 8,
     "correct": 0,
     "accuracy": 0.0,
-    "within_5pct": 0.09090909090909091,
-    "median_error_pct": 70.0,
+    "within_5pct": 0.125,
+    "median_error_pct": 41.66666666666667,
+    "unparsed": 0
+  },
+  "tag: compound_scale": {
+    "n": 4,
+    "correct": 1,
+    "accuracy": 0.25,
+    "within_5pct": 0.25,
+    "median_error_pct": 231.99999999999997,
     "unparsed": 0
   },
   "tag: at_rest": {
@@ -61,22 +77,6 @@
     "accuracy": 0.6666666666666666,
     "within_5pct": 0.6666666666666666,
     "median_error_pct": 1.5,
-    "unparsed": 0
-  },
-  "tag: compound_scale": {
-    "n": 2,
-    "correct": 0,
-    "accuracy": 0.0,
-    "within_5pct": 0.0,
-    "median_error_pct": 900.0,
-    "unparsed": 0
-  },
-  "tag: second_pointer": {
-    "n": 4,
-    "correct": 0,
-    "accuracy": 0.0,
-    "within_5pct": 0.0,
-    "median_error_pct": 41.66666666666667,
     "unparsed": 0
   },
   "tag: reversed_scale": {
@@ -96,7 +96,7 @@
     "unparsed": 0
   },
   "tag: glare": {
-    "n": 1,
+    "n": 2,
     "correct": 0,
     "accuracy": 0.0,
     "within_5pct": 0.0,

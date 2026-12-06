@@ -131,7 +131,7 @@ The SDK's own retries are turned off, so the attempt count in the logs is exact.
 
 Run `python validate.py`. It writes its evidence to `results/validation/`:
 
-- `unit_tests.log`: the full unit test output (44 tests).
+- `unit_tests.log`: the full unit test output (45 tests).
 - `mutation_report.md` / `.json`: the mutation check.
 
 Key tests:
@@ -144,9 +144,9 @@ Key tests:
 - Tolerance boundary, per-condition accuracy, worst-failure ordering, report files.
 - **Counterweight needle.** At 512 px, the thin pointer measured from pixels in an outer ring is within 1.5° of the label, and the wedge measured in an inner ring points the opposite way (within 5°). The counterweight image in the dataset has the same value as its clean twin and differs only in the needle (0.2–8% of pixels).
 - Real-photo labels: only usable rows load, an inverted scale is rejected, the prompt names the unit; error is a percentage of span, not of the maximum (a 10–35 inHg gauge catches the difference).
-- The comparison table joins synthetic and real runs by name and shows "-" where a run is missing. Mock runs are left out of it.
+- The comparison table joins synthetic and real runs by name and shows "-" where a run is missing. Mock runs are left out of it. Each headline accuracy carries a 95% Wilson interval (checked against a hand-computed value; the Wilson form is used because the plain normal approximation gives a zero-width interval at 0%, which several real-photo groups hit).
 
-**Mutation testing.** `validate.py` plants 20 deliberate bugs, one at a time, in a temporary copy of the code and reruns the tests. Examples: needle drawn 3 units off its label, scale reversed, label off by one, unparsed replies scored as correct, tolerance boundary wrong, perspective tilt reversed, truncated Ollama replies scored as complete, counterweight wedge drawn on the pointer side, real-photo error divided by the maximum instead of the span. A mutant is killed if any test fails. Current result: **20 / 20 killed**, both on Windows and inside the Docker image (Linux). The first version of the value-range test sampled only 50 seeds and would have missed the "100 can never be drawn" bug. It now samples 3000 seeds and also checks that 0 and 100 both occur. When the real-photo and comparison tests were added, the mutation copy did not include `run_real.py` and `compare.py`, so those tests would have failed to import in every mutant and made every mutant look killed. The copy now includes them.
+**Mutation testing.** `validate.py` plants 21 deliberate bugs, one at a time, in a temporary copy of the code and reruns the tests. Examples: needle drawn 3 units off its label, scale reversed, label off by one, unparsed replies scored as correct, tolerance boundary wrong, perspective tilt reversed, truncated Ollama replies scored as complete, counterweight wedge drawn on the pointer side, real-photo error divided by the maximum instead of the span, confidence interval computed with the plain normal approximation. A mutant is killed if any test fails. Current result: **21 / 21 killed**, both on Windows and inside the Docker image (Linux). The first version of the value-range test sampled only 50 seeds and would have missed the "100 can never be drawn" bug. It now samples 3000 seeds and also checks that 0 and 100 both occur. When the real-photo and comparison tests were added, the mutation copy did not include `run_real.py` and `compare.py`, so those tests would have failed to import in every mutant and made every mutant look killed. The copy now includes them.
 
 **Manual fixes:**
 
@@ -163,7 +163,7 @@ No generated outputs or model replies are hand-edited.
 ## 8. Limitations
 
 - **Synthetic images.** Real gauges have reflections, dirt, parallax, varied fonts, non-linear scales and odd needle shapes. Synthetic results are an upper bound on real-world accuracy for the conditions tested.
-- **Small real set.** 40 usable photos, mostly from museums and wiki articles, and half of them read 0 (unpressurised gauges on display). One photo changes the real accuracy by 2.5 points. Labels were made by one annotator and checked by one person; there is no second independent labelling.
+- **Small real set.** 84 usable photos, mostly from museums and wiki articles, and 48 of them read 0 (unpressurised gauges on display). One photo changes the real accuracy by 1.2 points; the 95% intervals in `results/comparison.md` are about ±7 points wide. Labels were made by one annotator; the first 40 were checked by a person, the other 44 not yet. There is no second independent labelling.
 - One dial design family, one scale range, integer values.
 - **Fonts.** The dial uses Arial on Windows and DejaVu Sans on Linux and in Docker. The true values and condition parameters are identical across platforms because they come from the seed, but the pixels differ slightly by font.
 - Two prompt variants and two small open models (Qwen2.5-VL 7B, Gemma 3 4B) are compared; run-to-run variance is not measured (temperature 0, one call per image). Large hosted models are not tested; the Claude adapter is built and tested but was not run.
@@ -184,31 +184,34 @@ The code was written with the help of Claude Code (Anthropic's coding agent). Th
 
 ## 10. Findings
 
-Models: Qwen2.5-VL 7B (`qwen2.5vl:7b`, Alibaba) and Gemma 3 4B (`gemma3:4b`, Google), both through Ollama, temperature 0, one call per image. Points 1–4 describe Qwen; point 5 compares Gemma. Full tables: `results/comparison.md` and the per-run `report.md` files.
+Models: Qwen2.5-VL 7B (`qwen2.5vl:7b`, Alibaba) and Gemma 3 4B (`gemma3:4b`, Google), both through Ollama, temperature 0, one call per image. 800 synthetic images (100 dials x 8 conditions) and 84 real photos per run. Brackets are 95% Wilson confidence intervals. Points 1–4 describe Qwen; point 5 compares Gemma. Full tables: `results/comparison.md` and the per-run `report.md` files.
 
-| | Synthetic, all (±2) | Synthetic, clean | Synthetic, counterweight | Real photos ±2% | Real photos ±5% |
+| Qwen2.5-VL 7B | Synthetic, all (±2) | Synthetic, clean | Synthetic, counterweight | Real photos ±2% | Real photos ±5% |
 |---|---|---|---|---|---|
-| `baseline` prompt | **65.8%** (158/240) | 73.3% | 50.0% | **12.5%** (5/40) | 20.0% |
-| `pointer_hint` prompt | 47.1% (113/240) | 50.0% | 33.3% | 12.5% (5/40) | 22.5% |
+| `baseline` prompt | **59.0%** (472/800, 56–62) | 67.0% | 38.0% (29–48) | **13.1%** (11/84, 7–22) | 20.2% (13–30) |
+| `pointer_hint` prompt | 38.8% (310/800, 35–42) | 42.0% | 29.0% (21–39) | 9.5% (8/84, 5–18) | 19.0% (12–29) |
 
-**1. Synthetic accuracy is moderate, and capped by rounding.** On the baseline prompt, all 240 answers are multiples of 5, even though only 48 true values are. The model reads the nearest numbered or half-way mark and does not count minor ticks: within ±1 unit it is right only 38% of the time (80/210, counterweight excluded). Its readings lean high (mean signed error +2.0).
+An earlier run on 240 synthetic images and 40 photos gave 65.8% (60–72) and 12.5% (5–26). The larger set gives a tighter estimate; the conclusions below did not change.
 
-**2. Blur and counterweight needles are the damaging conditions.** Glare, low light, low contrast, perspective and rotation barely change accuracy (67–73% vs 73% clean). Blur drops it to 50% (MAE 6.6). The counterweight needle drops it to 50% with MAE 15.5, six times the clean error: same dial, same value, only the needle shape differs. Some of those errors follow the wedge (92 read as 25, which is where the counterweight points); more often the model loses the thin pointer and answers mid-scale (2, 4, 13, 15 and 19 read as 35–60).
+**1. Synthetic accuracy is moderate, and limited by rounding.** On the baseline prompt, all 800 answers are multiples of 5, even though only 136 true values are. The model reads the nearest numbered or half-way mark and does not count minor ticks: within ±1 unit it is right only 35% of the time (247/700, counterweight excluded). Its readings lean slightly high (mean signed error +1.2).
 
-**3. Real photos are far harder: 12.5% within ±2% of span.** The synthetic set overstates real-world accuracy by a factor of five. The dominant real failure is the counterweight one: of the 23 photos where the gauge reads 0 (pointer on its stop pin), the model answers 0 once, and is off by 40% of span or more on 17, typically naming the value under the counterweight (0 read as 200 on a 0–250 gauge, 15 on a 0–16 gauge). On dual-scale gauges it also answers from the wrong scale (1400 on a 0–100 bar gauge, the psi number).
+**2. Blur and counterweight needles are the damaging conditions.** Glare, low light, low contrast, perspective and rotation barely change accuracy (60–67% vs 67% clean). Blur drops it to 51% (MAE 4.9 vs 2.8 clean). The counterweight needle drops it to 38% with MAE 15.4, five times the clean error: same dial, same value, only the needle shape differs. A few of those errors follow the wedge (87 read as 25, near where the counterweight points); more often the model loses the thin pointer and answers mid-scale.
 
-**4. Telling the model what to do made it worse.** The `pointer_hint` prompt explains that the pointer is the long thin end and asks it to count minor ticks. On real photos it changed nothing: still 5/40, and still 1/23 zero gauges read as 0. On synthetic dials accuracy fell from 65.8% to 47.1%, in every condition. It did break the rounding habit (200/240 multiples of 5 instead of 240/240), but precision within ±1 stayed the same (79/210) while the upward bias doubled (+2.0 to +4.0): 87 now becomes 92 instead of 85. The model follows the instruction to count ticks without being able to do it. A prompt is not a fix for this failure.
+**3. Real photos are far harder: 13.1% within ±2% of span.** The synthetic set overstates real-world accuracy by a factor of four or more. The dominant real failure is the counterweight one: of the 48 photos where the gauge reads 0 (pointer on its stop pin), the model answers 0 four times, and is off by 40% of span or more on 35, typically naming the value under the counterweight. Gauges that are not at rest are not much easier: 7 of 36 within ±2%, 13 of 36 within ±5%. On dual-scale gauges it also answers from the wrong scale (the psi number on a bar gauge).
 
-**5. A second model fails the same way, only worse.** Gemma 3 4B scores 30.0% on synthetic dials (Qwen: 65.8%) and 10.0% on real photos (Qwen: 12.5%).
+**4. Telling the model what to do made it worse.** The `pointer_hint` prompt explains that the pointer is the long thin end and asks it to count minor ticks. On real photos it did not help (9.5% vs 13.1%; zero gauges read as 0 fell from 4/48 to 2/48). On synthetic dials accuracy fell from 59.0% to 38.8%, in every condition, and the intervals do not overlap. It did break the rounding habit (651/800 multiples of 5 instead of 800/800), but precision within ±1 fell (205/700 vs 247/700) and the upward bias tripled (+1.2 to +3.9). The model follows the instruction to count ticks without being able to do it. A prompt is not a fix for this failure.
+
+**5. A second model fails the same way, only worse.** Gemma 3 4B scores 29.0% on synthetic dials (Qwen: 59.0%) and 4.8% on real photos (Qwen: 13.1%).
 
 | | Synthetic (±2) | Synthetic, counterweight | Real ±2% | Real ±5% | Real gauges at 0 read as 0 |
 |---|---|---|---|---|---|
-| Qwen2.5-VL 7B, baseline | 65.8% | 50.0% | 12.5% | 20.0% | 1 / 23 |
-| Gemma 3 4B, baseline | 30.0% | 26.7% | 10.0% | 12.5% | 0 / 23 |
-| Gemma 3 4B, pointer_hint | 32.1% | 20.0% | 2.5% | 7.5% | 0 / 23 |
+| Qwen2.5-VL 7B, baseline | 59.0% (56–62) | 38.0% | 13.1% (7–22) | 20.2% | 4 / 48 |
+| Qwen2.5-VL 7B, pointer_hint | 38.8% (35–42) | 29.0% | 9.5% (5–18) | 19.0% | 2 / 48 |
+| Gemma 3 4B, baseline | 29.0% (26–32) | 27.0% | 4.8% (2–12) | 7.1% | 0 / 48 |
+| Gemma 3 4B, pointer_hint | 32.4% (29–36) | 28.0% | 1.2% (0–6) | 3.6% | 0 / 48 |
 
-Gemma's accuracy is flat across conditions (23–37%, clean 33%): blur or glare make no difference because it is barely reading the needle in the first place. Its answers cluster on round numbers (50, 40, 80, 60 are a third of all replies; 163/240 are multiples of 10) and run high (mean signed error +14.6, MAE 19.2). On real photos it never reads a gauge at rest as 0. The `pointer_hint` prompt again does not help: it nudges synthetic accuracy by two points but halves real-photo accuracy (10% to 2.5%).
+Gemma's accuracy is flat across conditions (22–33%, clean 31%): glare or tilt make no difference because it is barely reading the needle in the first place. Its answers cluster on round numbers (611/800 are multiples of 10) and run high (mean signed error +5.5, MAE 14.5 vs Qwen's 3.1). On real photos it never reads a gauge at rest as 0, and gets 3 of 36 non-zero gauges within ±2%. The `pointer_hint` prompt again does not help: it nudges synthetic accuracy up three points (intervals overlap) and cuts real-photo accuracy from 4.8% to 1.2%.
 
-What the two models share is the important part: **both fail on counterweighted needles and on gauges at rest, and a prompt does not fix either.** That makes the failure a property of current small open vision models, not a quirk of one model, and it shows the benchmark separates a stronger model from a weaker one (65.8% vs 30.0% synthetic) even where both fail on real photos.
+What the two models share is the important part: **both fail on counterweighted needles and on gauges at rest, and a prompt does not fix either.** That makes the failure a property of current small open vision models, not a quirk of one model, and it shows the benchmark separates a stronger model from a weaker one (59.0% vs 29.0% synthetic, intervals far apart) even where both fail on real photos.
 
-**What this means in practice.** Neither small open vision model tested should be trusted to read pressure gauges unattended: on real photos it misses by more than 5% of span four times out of five, and its worst errors are confident readings of the wrong end of the needle, the kind that hides a real fault or raises a false alarm. The synthetic counterweight condition reproduces this failure cheaply, so it can be used to screen other models before any real-photo labelling.
+**What this means in practice.** Neither small open vision model tested should be trusted to read pressure gauges unattended: on real photos the better one misses by more than 5% of span four times out of five, and its worst errors are confident readings of the wrong end of the needle, the kind that hides a real fault or raises a false alarm. The synthetic counterweight condition reproduces this failure cheaply, so it can be used to screen other models before any real-photo labelling.

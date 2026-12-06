@@ -1,5 +1,6 @@
 test_no_runs (test_compare.CompareTests.test_no_runs) ... ok
 test_runs_from_both_datasets_are_joined_by_name (test_compare.CompareTests.test_runs_from_both_datasets_are_joined_by_name) ... ok
+test_wilson_interval (test_compare.CompareTests.test_wilson_interval) ... ok
 test_clean_is_unchanged (test_generator.ConditionTests.test_clean_is_unchanged) ... ok
 test_every_condition_keeps_size_and_mode (test_generator.ConditionTests.test_every_condition_keeps_size_and_mode) ... ok
 test_every_other_condition_changes_the_image (test_generator.ConditionTests.test_every_other_condition_changes_the_image) ... ok
@@ -48,6 +49,6 @@ test_missing_credentials_stops_the_run (test_scoring.StopReasonAndCredentialsTes
 test_refusal_is_recorded_as_error (test_scoring.StopReasonAndCredentialsTests.test_refusal_is_recorded_as_error) ... ok
 
 ----------------------------------------------------------------------
-Ran 44 tests in 4.417s
+Ran 45 tests in 4.578s
 
 OK

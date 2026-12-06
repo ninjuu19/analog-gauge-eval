@@ -3,44 +3,44 @@
 - Model: `ollama/qwen2.5vl:7b` (adapter: `ollama`)
 - Prompt variant: `baseline`
 - Tolerance: ±2 units
-- Dataset: 240 images, seed 42
-- Run at: 2026-12-06T02:29:17+05:30
+- Dataset: 800 images, seed 42
+- Run at: 2026-12-06T04:33:59+05:30
 
 ## Overall
 
-- Accuracy: **65.8%** (158 / 240)
-- Mean absolute error: 4.55
+- Accuracy: **59.0%** (472 / 800)
+- Mean absolute error: 4.61
 - Unparsed or failed replies: 0
 
 ## Accuracy by condition
 
 | Condition | Correct | Accuracy | MAE | Unparsed |
 |---|---|---|---|---|
-| clean | 22 / 30 | 73.3% | 2.37 | 0 |
-| glare | 22 / 30 | 73.3% | 2.37 | 0 |
-| blur | 15 / 30 | 50.0% | 6.57 | 0 |
-| rotation | 20 / 30 | 66.7% | 2.10 | 0 |
-| perspective | 21 / 30 | 70.0% | 2.73 | 0 |
-| low_light | 21 / 30 | 70.0% | 2.47 | 0 |
-| low_contrast | 22 / 30 | 73.3% | 2.37 | 0 |
-| counterweight | 15 / 30 | 50.0% | 15.47 | 0 |
+| clean | 67 / 100 | 67.0% | 2.84 | 0 |
+| glare | 67 / 100 | 67.0% | 2.88 | 0 |
+| blur | 51 / 100 | 51.0% | 4.87 | 0 |
+| rotation | 63 / 100 | 63.0% | 2.18 | 0 |
+| perspective | 62 / 100 | 62.0% | 2.93 | 0 |
+| low_light | 60 / 100 | 60.0% | 3.03 | 0 |
+| low_contrast | 64 / 100 | 64.0% | 2.78 | 0 |
+| counterweight | 38 / 100 | 38.0% | 15.40 | 0 |
 
 ## Worst failures
 
 | Image | Condition | True | Predicted | Abs error | Raw reply |
 |---|---|---|---|---|---|
 | dial_0011_counterweight.png | counterweight | 92 | 25 | 67.00 | 25 |
+| dial_0054_counterweight.png | counterweight | 99 | 35 | 64.00 | 35 |
 | dial_0012_counterweight.png | counterweight | 87 | 25 | 62.00 | 25 |
 | dial_0024_counterweight.png | counterweight | 87 | 25 | 62.00 | 25 |
+| dial_0092_counterweight.png | counterweight | 87 | 25 | 62.00 | 25 |
+| dial_0099_counterweight.png | counterweight | 97 | 35 | 62.00 | 35 |
+| dial_0032_counterweight.png | counterweight | 86 | 25 | 61.00 | 25 |
+| dial_0088_counterweight.png | counterweight | 98 | 45 | 53.00 | 45 |
+| dial_0039_counterweight.png | counterweight | 87 | 35 | 52.00 | 35 |
+| dial_0085_counterweight.png | counterweight | 3 | 55 | 52.00 | 55 |
+| dial_0096_counterweight.png | counterweight | 67 | 15 | 52.00 | 15 |
+| dial_0052_counterweight.png | counterweight | 95 | 45 | 50.00 | 45 |
+| dial_0060_counterweight.png | counterweight | 97 | 50 | 47.00 | 50 |
 | dial_0029_blur.png | blur | 20 | 65 | 45.00 | 65 |
-| dial_0022_counterweight.png | counterweight | 13 | 55 | 42.00 | 55 |
-| dial_0000_counterweight.png | counterweight | 19 | 60 | 41.00 | 60 |
-| dial_0017_counterweight.png | counterweight | 15 | 55 | 40.00 | 55 |
-| dial_0007_counterweight.png | counterweight | 74 | 35 | 39.00 | 35 |
-| dial_0004_blur.png | blur | 10 | 45 | 35.00 | 45 |
-| dial_0016_counterweight.png | counterweight | 2 | 35 | 33.00 | 35 |
-| dial_0002_counterweight.png | counterweight | 4 | 35 | 31.00 | 35 |
-| dial_0016_perspective.png | perspective | 2 | 25 | 23.00 | 25 |
-| dial_0002_blur.png | blur | 4 | 25 | 21.00 | 25 |
-| dial_0016_clean.png | clean | 2 | 15 | 13.00 | 15 |
-| dial_0016_glare.png | glare | 2 | 15 | 13.00 | 15 |
+| dial_0044_counterweight.png | counterweight | 11 | 55 | 44.00 | 55 |

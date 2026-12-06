@@ -180,6 +180,15 @@
       "bug": "Photos marked unusable are loaded and scored.",
       "status": "killed",
       "detail": "test_only_usable_rows_are_loaded_and_prompt_names_the_unit"
+    },
+    {
+      "name": "wilson_normal_approximation",
+      "file": "compare.py",
+      "old": "half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)",
+      "new": "half = z * math.sqrt(p * (1 - p) / n)",
+      "bug": "Confidence interval uses the plain normal approximation (too narrow, zero-width at 0%).",
+      "status": "killed",
+      "detail": "test_runs_from_both_datasets_are_joined_by_name, test_wilson_interval"
     }
   ]
 }

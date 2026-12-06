@@ -42,10 +42,19 @@ class CompareTests(unittest.TestCase):
 
             md = compare.build(res)
 
-        self.assertIn("| `ollama_m` / `baseline` | 75.0% | 50.0% | - | - | - |", md)
-        self.assertIn("| `ollama_m` / `pointer_hint` | - | - | 20.0% | 40.0% | 10.0% |", md)
+        self.assertIn("| `ollama_m` / `baseline` | 75.0% (30–95) | 50.0% (9–91) | - | - | - |", md)
+        self.assertIn("| `ollama_m` / `pointer_hint` | - | - | 20.0% (6–51) | 40.0% (17–69) | 10.0% (3–56) |", md)
         self.assertIn("| `ollama_m` / `baseline` | 100.0% | 50.0% |", md)  # by-condition table
         self.assertNotIn("mock", md)  # the mock adapter is not a model
+
+    def test_wilson_interval(self) -> None:
+        lo, hi = compare.wilson(5, 40)  # Qwen's first real-photo score
+        self.assertAlmostEqual(lo, 0.0546, places=3)
+        self.assertAlmostEqual(hi, 0.2611, places=3)
+        self.assertEqual(compare.wilson(0, 0), (0.0, 0.0))
+        lo, hi = compare.wilson(0, 10)
+        self.assertEqual(lo, 0.0)
+        self.assertGreater(hi, 0.2)
 
     def test_no_runs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

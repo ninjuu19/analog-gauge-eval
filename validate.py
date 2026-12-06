@@ -162,6 +162,12 @@ MUTANTS = [
         'if r["usable"] != "maybe"]',
         "Photos marked unusable are loaded and scored.",
     ),
+    Mutant(
+        "wilson_normal_approximation", "compare.py",
+        "half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)",
+        "half = z * math.sqrt(p * (1 - p) / n)",
+        "Confidence interval uses the plain normal approximation (too narrow, zero-width at 0%).",
+    ),
 ]
 
 
